@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ledger Lab: BAF3M accounting practice. Build financial statements and work through the Chapter 2 accounting cycle.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Ledger Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+/* Layout: a ledger pad. White working sheets on ruled green-grey paper, ink-blue headings, red ink for corrections. */
+:root{
+  --paper:#EFF4F1; --sheet:#FFFFFF; --ink:#18242F; --muted:#56666F; --rule:#C7D8CF; --band:#E4EEE8;
+  --accent:#1F4E86; --accent-ink:#FFFFFF; --accent-soft:#E3ECF7;
+  --red:#B42318; --red-bg:#FCEBE8; --ok:#1B6A44; --ok-bg:#E1F2E8; --hl:#FFF0BA; --hl-line:#B98A00;
+  --display:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --body:"Public Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --col:112px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1513; --sheet:#151F1C; --ink:#E3ECE7; --muted:#93A59E; --rule:#2A3A34; --band:#1A2824;
+    --accent:#8FB7E8; --accent-ink:#0C1520; --accent-soft:#1C2A3B;
+    --red:#FF8A7D; --red-bg:#3A1B18; --ok:#7AD3A1; --ok-bg:#15301F; --hl:#433A1A; --hl-line:#E2B640;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1513; --sheet:#151F1C; --ink:#E3ECE7; --muted:#93A59E; --rule:#2A3A34; --band:#1A2824;
+  --accent:#8FB7E8; --accent-ink:#0C1520; --accent-soft:#1C2A3B;
+  --red:#FF8A7D; --red-bg:#3A1B18; --ok:#7AD3A1; --ok-bg:#15301F; --hl:#433A1A; --hl-line:#E2B640;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hl-line);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+a{color:var(--accent)}
+.num,.money,td.n,.v{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--sheet);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.brand{font-family:var(--display);font-weight:700;font-size:21px;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand-mark{width:22px;height:22px;border:2px solid currentColor;border-radius:3px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.brand-mark span+span{border-left:2px solid currentColor}
+.nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.nav a,.nav button{text-decoration:none;color:var(--ink);padding:6px 11px;border-radius:5px;border:1px solid transparent;background:none;cursor:pointer;font-size:15px}
+.nav a:hover,.nav button:hover{border-color:var(--rule)}
+.nav a.on{background:var(--accent);color:var(--accent-ink)}
+.count{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red-bg);color:var(--red);font-size:12px;font-weight:700;text-align:center;margin-left:4px;line-height:19px}
+.sub{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--rule)}
+.sub[hidden]{display:none}
+.sub a{padding:8px 10px;text-decoration:none;color:var(--muted);font-size:14.5px;border-bottom:3px solid transparent;display:flex;gap:6px;align-items:baseline}
+.sub a b{font-family:var(--display);color:var(--ink)}
+.sub a.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.sub a .tick{color:var(--ok);font-weight:700}
+
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:22px 110px}
+.lede{color:var(--muted);max-width:68ch}
+.eyebrow{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.page-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:16px}
+.page-head h1{font-size:30px;color:var(--accent)}
+.page-head .lede{margin-top:4px}
+
+.btn{border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:7px 13px;cursor:pointer;line-height:1.3}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.btn.small{padding:4px 9px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select.ctl,input.ctl{border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:7px 8px;max-width:100%}
+
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:20px clamp(14px,3vw,30px)}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:16px}
+.grid2{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.grid2>*{min-width:0}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:14px}
+.scroll{overflow-x:auto}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:26px}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(34px,5vw,50px);color:var(--accent)}
+.hero p{margin-top:10px;font-size:17px;color:var(--muted);max-width:56ch}
+.cycle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.cycle span{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:3px 8px;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:1100px){.cards{grid-template-columns:1fr}}
+
+/* chapter 3: adjusting entries */
+.adj-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media (max-width:900px){.adj-grid{grid-template-columns:minmax(0,1fr)}}
+.adj-learn summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:19px;color:var(--accent);list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.adj-learn summary::-webkit-details-marker{display:none}
+.adj-learn summary::after{content:"Hide";font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted)}
+.adj-learn details:not([open]) summary::after{content:"Show"}
+.adj-learn p{margin:10px 0 0;max-width:62ch}
+.adj-learn h3{font-size:17px;margin-top:16px}
+.adj-box{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;margin-top:12px;background:var(--band)}
+.adj-box .eyebrow{display:block;margin-bottom:4px}
+.adj-je{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.adj-je td{padding:3px 0}.adj-je td.n{text-align:right;width:6.5em}.adj-je td.cr{padding-left:2em}
+.adj-formula{font-weight:600;line-height:1.75}
+.tl{display:grid;gap:3px;margin:10px 0 4px}
+.tl span{font-size:12px;text-align:center;padding:7px 0;border-radius:3px;background:var(--band);color:var(--muted);font-weight:700;border:1px solid var(--rule)}
+.tl span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tl-note{font-size:13.5px;color:var(--muted);margin:0}
+.adj-omit{border-left:4px solid var(--hl-line);background:var(--hl);padding:8px 10px;border-radius:0 6px 6px 0;font-size:15px;margin-top:12px}
+.adj-ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.adj-q{font-size:18px;margin:8px 0 0}
+.adj-ask{font-weight:700;margin:8px 0 14px}
+.adj-ed{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.adj-row{display:grid;grid-template-columns:minmax(0,1fr) var(--col) var(--col);gap:8px;align-items:center}
+.adj-row.hd{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.adj-row.hd span:not(:first-child){text-align:right}
+.adj-row select,.adj-row input{width:100%;min-height:42px;border:1px solid var(--rule);background:var(--sheet);border-radius:5px;padding:6px 8px;font-size:16px}
+.adj-row input{text-align:right;font-variant-numeric:tabular-nums}
+.adj-row .blank{min-height:42px;border:1px dashed var(--rule);border-radius:5px}
+.adj-row.cr select{margin-left:1.6em;width:calc(100% - 1.6em)}
+.adj-row .ok{border-color:var(--ok);background:var(--ok-bg)}
+.adj-row .bad{border-color:var(--red);background:var(--red-bg)}
+@media (max-width:560px){.adj-row{grid-template-columns:minmax(0,1fr)}.adj-row.hd,.adj-row .blank{display:none}.adj-row.cr select{margin-left:0;width:100%}}
+.typechips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.typechips span{font-size:14px;color:var(--muted);align-self:center;margin-right:4px}
+.typechips button{border:1px solid var(--rule);background:var(--sheet);border-radius:16px;padding:6px 12px;cursor:pointer;font-size:14px;min-height:36px}
+.typechips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fb ol{margin:4px 0 0;padding-left:20px}
+.adj-cheat{margin-top:20px}
+.adj-cheat summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:18px;color:var(--accent)}
+.adj-cheat table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px;min-width:640px}
+.adj-cheat th,.adj-cheat td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.adj-cheat th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.big2>div{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;background:var(--band)}
+.big2 h3{margin:0 0 4px!important}
+.big2 ul{margin:6px 0 0;padding-left:18px}
+@media (max-width:480px){.big2{grid-template-columns:minmax(0,1fr)}}
+/* navigation: title screen, chapter menus, breadcrumbs */
+body.is-home .bar{display:none}
+.crumbs{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px}
+.crumbs a{color:var(--accent);text-decoration:none;font-weight:600;padding:4px 2px}
+.crumbs a:hover{text-decoration:underline}
+.crumbs .sep{color:var(--muted)}
+.crumbs .here{font-weight:700}
+.title{display:flex;flex-direction:column;gap:30px;padding-block:clamp(20px,6vw,60px) 10px}
+.title-head{text-align:center}
+.title-head .brand-mark{width:54px;height:54px;border-width:3px;margin:0 auto 14px;color:var(--accent)}
+.title-head .brand-mark span+span{border-left-width:3px}
+.title h1{font-size:clamp(46px,8vw,78px);color:var(--accent)}
+.title-head p{font-size:19px;color:var(--muted);max-width:44ch;margin:12px auto 0}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.doors{grid-template-columns:minmax(0,1fr)}}
+.door{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:12px;background:var(--sheet);border:2px solid var(--rule);text-decoration:none;color:var(--ink);transition:transform .12s,border-color .12s}
+.door:hover,.door:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.door .dn{width:50px;height:50px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:24px}
+.door h2{font-size:26px}
+.door p{color:var(--muted)}
+.door .go{margin-top:auto;padding-top:8px;font-weight:700;color:var(--accent);font-size:17px}
+.door .prog{font-size:14px;color:var(--muted)}
+.title-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.title-foot .btn{padding:10px 18px;font-size:16px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;max-width:780px}
+.step a{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;background:var(--sheet);border:2px solid var(--rule);border-radius:10px;text-decoration:none;color:var(--ink)}
+.step a:hover{border-color:var(--accent)}
+.step .sn{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-weight:700;font-family:var(--display);font-size:20px}
+.step.done .sn{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
+.step.next a{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.step b{font-size:19px;display:block}
+.step small{color:var(--muted);font-size:15px}
+.step .tag{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
+.step.done .tag{color:var(--ok)}
+@media (max-width:480px){.step a{grid-template-columns:44px minmax(0,1fr)}.step .tag{grid-column:2}}
+.lesson-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:16px;border-top:1px solid var(--rule)}
+.lesson-nav .btn{padding:10px 16px;font-size:16px}
+.seg{display:inline-flex;border:2px solid var(--accent);border-radius:10px;overflow:hidden;margin-bottom:16px;max-width:100%}
+.seg button{border:0;background:var(--sheet);padding:10px 18px;font-weight:700;cursor:pointer;color:var(--accent);min-height:44px;font-size:16px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.adj-one{max-width:820px}
+.big-go{margin-top:18px;padding:12px 20px!important;font-size:17px}
+@media (max-width:700px){.bar{position:static}}
+#adj-prac{scroll-margin-top:12px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:23px}
+.card p{color:var(--muted)}
+.lessons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.lessons li{border-bottom:1px solid var(--rule)}
+.lessons a{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 2px;text-decoration:none;color:var(--ink)}
+.lessons a:hover{background:var(--band)}
+.lessons .ln{font-family:var(--display);font-weight:700;color:var(--accent)}
+.lessons small{display:block;color:var(--muted);font-size:13.5px}
+.chip{font-size:12.5px;border-radius:10px;padding:1px 8px;background:var(--band);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.bad{background:var(--red-bg);color:var(--red)}
+.weak{margin-top:22px}
+.weak h2{font-size:20px;margin-bottom:8px}
+.weak-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.weak-item{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--red);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.weak-item b{font-size:15px}
+.weak-item span{color:var(--muted);font-size:14px}
+
+/* case bar */
+.casebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin-bottom:16px}
+.casebar label{font-weight:600;font-size:14px}
+.casebar .src{color:var(--muted);font-size:14px}
+.notice{background:var(--hl);border:1px solid var(--hl-line);border-radius:6px;padding:12px 14px}
+
+/* transactions list */
+.txlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.txlist button{width:100%;text-align:left;display:grid;grid-template-columns:3.6em minmax(0,1fr) 1.4em;gap:6px;align-items:start;background:none;border:1px solid transparent;border-radius:6px;padding:6px 8px;cursor:pointer;font-size:14.5px;line-height:1.35}
+.txlist button:hover{border-color:var(--rule)}
+.txlist button.on{background:var(--accent-soft);border-color:var(--accent)}
+.txlist .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.txlist .st{text-align:right;font-weight:700}
+.st.ok{color:var(--ok)} .st.rev{color:var(--hl-line)} .st.bad{color:var(--red)}
+.progress{height:6px;background:var(--band);border-radius:3px;overflow:hidden;margin:8px 0 12px}
+.progress i{display:block;height:100%;background:var(--ok)}
+
+.txcard{display:flex;flex-direction:column;gap:14px}
+.txhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.txhead .when{font-family:var(--display);font-weight:700;font-size:20px;color:var(--accent)}
+.txhead .text{font-size:18px}
+.editor{display:flex;flex-direction:column;gap:6px}
+.ed-head,.ed-row{display:grid;grid-template-columns:minmax(0,1fr) var(--col) var(--col) 32px;gap:8px;align-items:center}
+.ed-an .ed-head,.ed-an .ed-row{grid-template-columns:minmax(0,1fr) 150px 32px}
+.ed-head{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ed-head span:nth-child(2),.ed-head span:nth-child(3){text-align:right}
+.ed-an .ed-head span:nth-child(2){text-align:left}
+.ed-row select,.ed-row input{width:100%;border:1px solid var(--rule);background:var(--sheet);border-radius:5px;padding:6px 7px}
+.ed-row input{text-align:right}
+.ed-row.indent select{padding-left:28px}
+.ed-row.ok select,.ed-row.ok input{border-color:var(--ok);background:var(--ok-bg)}
+.ed-row.bad select,.ed-row.bad input{border-color:var(--red);background:var(--red-bg)}
+.x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:19px;line-height:1;padding:3px 6px;border-radius:4px}
+.x:hover{color:var(--red);background:var(--red-bg)}
+.ed-total{display:grid;grid-template-columns:minmax(0,1fr) var(--col) var(--col) 32px;gap:8px;font-size:14px;color:var(--muted)}
+.ed-total span{text-align:right;font-variant-numeric:tabular-nums}
+.ed-total span.off{color:var(--red);font-weight:700}
+@media (max-width:560px){
+  :root{--col:92px}
+  .ed-head{display:none}
+  .ed-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;padding:8px 0;border-bottom:1px dashed var(--rule)}
+  .ed-row select{grid-column:1/-1}
+  .ed-row input::placeholder{color:var(--muted)}
+  .ed-total{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}
+  .ed-total span:first-child{display:none}
+  .ed-an .ed-row{grid-template-columns:minmax(0,1fr) 32px}
+}
+
+.fb{border-radius:6px;padding:12px 14px;border:1px solid}
+.fb.bad{border-color:var(--red);background:var(--red-bg)}
+.fb.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fb.hint{border-color:var(--hl-line);background:var(--hl)}
+.fb h3{font-size:17px;margin-bottom:4px}
+.fb.bad h3{color:var(--red)} .fb.ok h3{color:var(--ok)}
+.fb ul{margin:4px 0 0;padding-left:20px}
+.fb li{margin:3px 0}
+.fb .rule{margin-top:8px;font-size:14.5px;color:var(--muted)}
+.fb .rule b{color:var(--ink)}
+.eqn{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px;font-variant-numeric:tabular-nums;font-size:15px}
+.eqn span{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:2px 8px}
+
+/* journal / ledger print */
+.jtable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;min-width:520px}
+.jtable th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;border-bottom:2px solid var(--ink);padding:6px 8px}
+.jtable th.n,.jtable td.n{text-align:right}
+.jtable td{padding:4px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.jtable td.ind{padding-left:34px}
+.jtable td.exp{font-style:italic;color:var(--muted);padding-left:34px}
+.jtable td.date{white-space:nowrap;width:5.5em}
+.jtable input{width:100%;min-width:64px;border:1px solid var(--rule);background:var(--sheet);border-radius:4px;padding:3px 6px;text-align:right}
+.jtable input.ok{border-color:var(--ok);background:var(--ok-bg)}
+.jtable input.bad{border-color:var(--red);background:var(--red-bg)}
+.jtable td.c-pr{width:76px}
+.ledgers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px}
+.ledger{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:12px}
+.ledger-h{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:4px}
+.ledger-h span:first-child{font-family:var(--display);font-size:17px}
+.ledger-h span:last-child{color:var(--muted);font-size:14px}
+.ledger .jtable{min-width:440px;font-size:14.5px}
+.ledger .issues{margin-top:8px;font-size:14.5px;color:var(--red)}
+.ledger .issues ul{margin:0;padding-left:18px}
+.ledger.okall{border-color:var(--ok)}
+
+/* T accounts */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tacct{font-variant-numeric:tabular-nums;font-size:14px}
+.tacct h4{margin:0 0 2px;text-align:center;font-family:var(--display);font-size:15px;border-bottom:2px solid var(--ink);padding-bottom:3px}
+.tbody{display:grid;grid-template-columns:1fr 1fr;min-height:40px}
+.tbody div{padding:3px 6px}
+.tbody div:first-child{border-right:2px solid var(--ink)}
+.tline{display:flex;justify-content:space-between;gap:6px}
+.tline small{color:var(--muted)}
+.tbal{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);font-weight:700}
+.tbal div{padding:2px 6px;display:flex;justify-content:space-between}
+.tbal div:first-child{border-right:2px solid var(--ink)}
+
+/* trial balance */
+.tb-ref{font-variant-numeric:tabular-nums}
+.tb-ref table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tb-ref td{padding:4px 4px;border-bottom:1px solid var(--rule)}
+.tb-ref td:last-child{text-align:right}
+.heading{text-align:center;margin-bottom:14px;line-height:1.3}
+.heading .biz{font-family:var(--display);font-weight:700;font-size:20px;color:var(--accent)}
+.heading .title{font-family:var(--display);font-size:18px}
+.heading select{margin-top:6px;max-width:100%;border:1px dashed var(--rule);background:var(--band);border-radius:4px;padding:5px 8px}
+.heading select.ok{border:2px solid var(--ok);background:var(--ok-bg)}
+.heading select.bad{border:2px solid var(--red);background:var(--red-bg)}
+
+/* classify */
+.cl-list{display:flex;flex-direction:column;gap:10px}
+.cl-item{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+.cl-top{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(5,minmax(0,1fr));gap:8px;align-items:center}
+.cl-top .nm{font-weight:700}
+.cl-top select{width:100%;border:1px solid var(--rule);background:var(--sheet);border-radius:5px;padding:6px 4px;font-size:14.5px}
+.cl-top select.ok{border-color:var(--ok);background:var(--ok-bg)}
+.cl-top select.bad{border-color:var(--red);background:var(--red-bg)}
+.cl-head{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(5,minmax(0,1fr));gap:8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:0 13px}
+.cl-why{margin-top:8px;font-size:14.5px;color:var(--red)}
+.cl-why ul{margin:0;padding-left:18px}
+.cl-item.okall{border-color:var(--ok)}
+@media (max-width:860px){
+  .cl-head{display:none}
+  .cl-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cl-top .nm{grid-column:1/-1}
+  .cl-top label{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--muted)}
+}
+@media (min-width:861px){.cl-top label span{display:none}}
+.modes{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.modes button{border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:8px 14px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.qf{max-width:640px}
+.qf .q{font-family:var(--display);font-size:clamp(22px,4vw,30px);margin:6px 0 16px}
+.qf .ans{display:flex;gap:12px}
+.qf .ans button{flex:1;padding:16px;font-size:19px;font-weight:700;border-radius:8px;border:2px solid var(--rule);background:var(--sheet);cursor:pointer}
+.qf .ans button:hover{border-color:var(--accent)}
+.qf .ans button.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.qf .ans button.bad{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.qf-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+
+/* statement builder */
+.sb-layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.sb-layout{grid-template-columns:1fr}}
+.bank{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:14px;position:sticky;top:calc(70px + env(safe-area-inset-top,0px));max-height:calc(100vh - 90px);overflow:auto}
+@media (max-width:900px){.bank{position:static;max-height:none}}
+.bank h2{font-size:20px;color:var(--accent)}
+.bank .sub2{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.hint-toggle{display:flex;gap:8px;align-items:center;font-size:14.5px;margin:0 0 10px;cursor:pointer}
+.tb-head,.acct{display:grid;grid-template-columns:minmax(0,1fr) 5.8em;gap:6px;align-items:center}
+.bank.hints .tb-head,.bank.hints .acct{grid-template-columns:2.6em minmax(0,1fr) 5.2em 5.2em}
+.bank:not(.hints) .anum{display:none}
+.tb-head{font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--rule);padding:0 8px 4px}
+.tb-head span:nth-last-child(-n+2),.acct .amt{text-align:right}
+.bank:not(.hints) .tb-head .cr,.bank:not(.hints) .tb-head .dr{display:none}
+.bank.hints .tb-head .amtlbl{display:none}
+.list{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.acct{width:100%;text-align:left;background:var(--band);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;cursor:grab;font-variant-numeric:tabular-nums;font-size:15px}
+.acct:hover{border-color:var(--accent)}
+.acct.selected{background:var(--hl);border-color:var(--hl-line);box-shadow:0 0 0 2px var(--hl-line)}
+.acct .anum{color:var(--muted);font-size:13px}
+.acct .nm small{display:block;color:var(--muted);font-size:12.5px}
+.acct .amt.blank{visibility:hidden}
+.empty{color:var(--muted);font-size:14.5px;padding:12px 4px}
+.tb-foot{display:none;font-variant-numeric:tabular-nums;font-weight:700;border-top:1px solid var(--rule);padding:6px 8px 0;margin-top:6px;grid-template-columns:1fr 5.2em 5.2em;gap:6px}
+.bank.hints .tb-foot{display:grid}
+.tb-foot span:not(:first-child){text-align:right;border-bottom:3px double var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:7px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tab .step{font-family:var(--display);font-weight:700}
+.badge{font-size:12.5px;border-radius:10px;padding:0 7px;line-height:20px}
+.badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.bad{background:var(--red-bg);color:var(--red)}
+.score{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:10px 14px;margin-bottom:12px}
+.score strong{font-family:var(--display);font-size:20px;color:var(--accent)}
+.stmt{max-width:760px}
+.cols{display:grid;grid-template-columns:1fr var(--col) var(--col);border-bottom:1px solid var(--rule);margin-bottom:4px}
+.cols span{height:6px}
+.cols span+span{border-left:1px solid var(--rule)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) var(--col) var(--col);align-items:center;min-height:34px;font-variant-numeric:tabular-nums}
+.srow > *:nth-child(2),.srow > *:nth-child(3){text-align:right;padding-right:6px}
+.srow .l{padding-right:8px}
+.sec{font-family:var(--display);font-weight:700;margin-top:10px}
+.ind{padding-left:22px} .ind2{padding-left:44px}
+.money{width:100%;text-align:right;border:1px solid var(--rule);background:var(--band);border-radius:4px;padding:4px 6px}
+.lblsel{border:1px dashed var(--rule);background:var(--band);border-radius:4px;padding:3px 4px;max-width:100%}
+.single{border-top:1px solid var(--ink);padding-top:3px}
+.double{border-bottom:3px double var(--ink);padding-bottom:3px}
+.total .l{font-weight:700}
+.zone{border:1.5px dashed var(--rule);border-radius:6px;margin:4px 0 6px;padding:3px 0;min-height:40px;transition:background-color .12s}
+.zone.armed{border-color:var(--hl-line);background:color-mix(in srgb,var(--hl) 50%,transparent);cursor:pointer}
+.zone.over{background:var(--hl);border-color:var(--hl-line)}
+.zone .item{display:grid;grid-template-columns:minmax(0,1fr) var(--col) var(--col);align-items:center;min-height:32px;cursor:grab}
+.zone .item .l{display:flex;align-items:center;gap:6px;padding-left:22px}
+.zone .item .v{text-align:right;padding-right:6px}
+.zone .items .item:last-child .v.c2{text-decoration:underline;text-underline-offset:5px}
+.zone .item.ok{background:var(--ok-bg)}
+.zone .item.bad{background:var(--red-bg)}
+.zone .item.bad .nm{color:var(--red);font-weight:700}
+.drop{color:var(--muted);font-size:14px;padding:5px 22px;font-style:italic}
+.money.ok,.lblsel.ok{border:2px solid var(--ok);background:var(--ok-bg)}
+.money.bad,.lblsel.bad{border:2px solid var(--red);background:var(--red-bg)}
+.carry{margin-top:16px;color:var(--muted);font-size:14.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.issues-box{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px}
+.issues-box h3{font-size:17px;margin:0 0 6px;color:var(--red)}
+.issues-box.allgood h3{color:var(--ok)}
+.issues-box ul{margin:0;padding-left:20px}
+.issues-box li{margin:3px 0}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px);z-index:30}
+.selbar button{background:transparent;border:1px solid currentColor;border-radius:5px;padding:3px 10px;cursor:pointer;color:inherit}
+@media (max-width:560px){
+  .ind{padding-left:10px}.ind2{padding-left:20px}
+  .zone .item .l{padding-left:10px}
+  .page-head h1{font-size:25px}
+}
+
+/* mistakes */
+.mk{display:flex;flex-direction:column;gap:10px}
+.mk-item{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:14px;display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:start}
+@media (max-width:620px){.mk-item{grid-template-columns:3em minmax(0,1fr)}.mk-item .row-btns{grid-column:1/-1}}
+.mk-n{font-family:var(--display);font-weight:700;font-size:28px;color:var(--red);text-align:center;line-height:1}
+.mk-n small{display:block;font-family:var(--body);font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+.mk-item h3{font-size:18px}
+.mk-item p{color:var(--muted);margin-top:4px;font-size:15px}
+
+/* rules drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--sheet);border-left:1px solid var(--rule);z-index:40;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+.drawer h2{font-size:22px;color:var(--accent)}
+.drawer h3{font-size:17px;margin:18px 0 6px}
+.drawer table{width:100%;border-collapse:collapse;font-size:14px}
+.drawer th,.drawer td{border-bottom:1px solid var(--rule);padding:5px 4px;text-align:left}
+.drawer th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.drawer td.dr{color:var(--accent);font-weight:700} .drawer td.cr{color:var(--ok);font-weight:700}
+.drawer ol,.drawer ul{padding-left:20px;margin:0;font-size:15px}
+.drawer li{margin:4px 0}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:35}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span>Ledger Lab</a>
+    <nav class="crumbs" id="crumbs" aria-label="You are here"></nav>
+    <div class="nav">
+      <a href="#mistakes" data-nav="mistakes">Weak spots<span class="count" id="mkCount" hidden></span></a>
+      <button type="button" data-act="rules">Debit &amp; credit rules</button>
+    </div>
+  </div>
+  <nav class="sub" id="subnav" aria-label="Chapter 2 lessons" hidden></nav>
+</header>
+<main class="wrap" id="view"></main>
+<div class="scrim" id="scrim" hidden data-act="rules"></div>
+<aside class="drawer" id="rules" hidden aria-label="Debit and credit rules"></aside>
+<div class="selbar" id="selbar" role="status" hidden><span id="selText"></span><button type="button" data-act="sb-cancel">Cancel</button></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= basics ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>(Math.round(n)||0).toLocaleString("en-CA");
+const money=n=>"$"+fmt(n);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function parse(v){let s=String(v||"").replace(/[\s$,]/g,"");if(!s)return null;let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}const n=Number(s);if(isNaN(n))return null;return neg?-n:n;}
+const store={get(k,d){try{const v=localStorage.getItem("ledgerlab:"+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem("ledgerlab:"+k,JSON.stringify(v));}catch(e){}}};
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SIDE={D:"debit",C:"credit"};
+const OPP={D:"C",C:"D"};
+
+/* ================= accounts ================= */
+const TYPES={
+ A:{n:"Asset",a:"an asset",pl:"assets",normal:"D",stmt:"bs",why:"something the business owns or will benefit from"},
+ L:{n:"Liability",a:"a liability",pl:"liabilities",normal:"C",stmt:"bs",why:"something the business owes"},
+ C:{n:"Owner's capital",a:"the owner's capital account",pl:"capital accounts",normal:"C",stmt:"sce",why:"the owner's claim on the business"},
+ W:{n:"Withdrawals",a:"a withdrawals account",pl:"withdrawals",normal:"D",stmt:"sce",why:"what the owner takes out for personal use"},
+ R:{n:"Revenue",a:"a revenue account",pl:"revenues",normal:"C",stmt:"is",why:"earned from customers, or from interest or rent"},
+ E:{n:"Expense",a:"an expense",pl:"expenses",normal:"D",stmt:"is",why:"a cost used up to earn revenue"}
+};
+const STMTS={is:"Income Statement",sce:"Statement of Changes in Equity",bs:"Balance Sheet"};
+const REASON={A:{inc:"the business has more of it",dec:"the business has less of it"},L:{inc:"the business owes more",dec:"the business owes less"},C:{inc:"the owner's claim grows",dec:"the owner's claim shrinks"},W:{inc:"the owner took something out",dec:"withdrawals are reduced"},R:{inc:"the business earned it",dec:"revenue is reduced"},E:{inc:"a cost was used up",dec:"the expense is reduced"}};
+// id: [name, number, type, current?]
+const CAT={
+ cash:["Cash",101,"A",1], ar:["Accounts Receivable",106,"A",1], notesRec:["Notes Receivable",107,"A",1], intRec:["Interest Receivable",111,"A",1],
+ offSupplies:["Office Supplies",124,"A",1], supplies:["Supplies",126,"A",1], prepIns:["Prepaid Insurance",128,"A",1], prepRent:["Prepaid Rent",131,"A",1], prepAdv:["Prepaid Advertising",132,"A",1],
+ vehicles:["Vehicles",151,"A",0], furniture:["Furniture",161,"A",0], offEquip:["Office Equipment",163,"A",0], storeEquip:["Store Equipment",165,"A",0], equipment:["Equipment",167,"A",0], buildings:["Buildings",173,"A",0], land:["Land",183,"A",0],
+ ap:["Accounts Payable",201,"L",1], intPay:["Interest Payable",203,"L",1], rentPay:["Rent Payable",205,"L",1], wagesPay:["Wages Payable",210,"L",1], salPay:["Salaries Payable",211,"L",1], unearned:["Unearned Revenue",233,"L",1], unearnedRent:["Unearned Rent Revenue",236,"L",1], notesPay:["Notes Payable",245,"L",0],
+ capital:["Capital",301,"C"], withdrawals:["Withdrawals",302,"W"],
+ revenue:["Revenue",401,"R"], servRev:["Services Revenue",403,"R"], teachRev:["Teaching Revenue",405,"R"], designRev:["Design Revenue",406,"R"], rentRev:["Rent Revenue",407,"R"], advRev:["Advertising Revenue",408,"R"], intIncome:["Interest Income",409,"R"],
+ expenses:["Expenses",501,"E"], salExp:["Salaries Expense",622,"E"], wagesExp:["Wages Expense",623,"E"], intExp:["Interest Expense",633,"E"], insExp:["Insurance Expense",637,"E"], rentExp:["Rent Expense",640,"E"], equipRentExp:["Equipment Rental Expense",645,"E"], suppliesExp:["Supplies Expense",651,"E"], advExp:["Advertising Expense",655,"E"], repairsExp:["Repairs Expense",684,"E"], telExp:["Telephone Expense",688,"E"], utilExp:["Utilities Expense",690,"E"]
+};
+const TIPS={
+ prepIns:"Prepaid means paid in advance and not used up yet. The business still has the benefit, so it's an asset, even though \"insurance\" sounds like a cost.",
+ prepRent:"Prepaid means paid in advance and not used up yet, so it's an asset. Compare Rent Expense (this month's rent, used up) and Rent Payable (rent owed).",
+ prepAdv:"Prepaid means paid in advance and not used up yet, so it's an asset.",
+ unearned:"The business took the cash but still owes the work. Until the work is done, it's a liability.",
+ unearnedRent:"Rent collected before the business has earned it. It still owes the tenant the space, so it's a liability.",
+ withdrawals:"Withdrawals reduce equity, so they work opposite to Capital and have a debit balance. They aren't an expense, because the money wasn't spent running the business.",
+ supplies:"Supplies still on hand are an asset. Only the supplies used up become Supplies Expense.",
+ offSupplies:"Supplies still on hand are an asset. Only the supplies used up become Supplies Expense.",
+ suppliesExp:"Supplies Expense is the supplies used up this period, so it's an expense. Unused supplies stay in the Supplies asset.",
+ intIncome:"Interest Income is earned, so it's revenue even though the name doesn't say \"revenue\".",
+ intRec:"Receivable means owed to the business, so it's an asset.",
+ notesRec:"Receivable means owed to the business, so it's an asset. A note is just a formal written promise to pay.",
+ notesPay:"Payable means the business owes it, so it's a liability. A note is a formal written promise to pay.",
+ intPay:"Payable means the business owes it, so it's a liability. Compare Interest Expense (the cost) and Interest Receivable (owed to the business).",
+ rentPay:"Payable means the business owes it, so it's a liability.",
+ wagesPay:"Wages earned by employees but not paid yet. The business owes them, so it's a liability.",
+ salPay:"Salaries earned by employees but not paid yet. The business owes them, so it's a liability.",
+ capital:"Capital is the owner's claim on the business. Its beginning balance starts the statement of changes in equity, and its ending balance goes on the balance sheet.",
+ rentRev:"Rent Revenue is rent the business earns from others, so it's revenue. Compare Rent Expense (rent it pays) and Prepaid Rent (rent paid in advance)."
+};
+
+/* ================= weak-spot concepts ================= */
+const CONCEPTS={
+ "adj-cash":{t:"Adjusting entries never touch Cash",rule:"No money changes hands on December 31. An adjustment only updates balances that are out of date: one balance sheet account and one income statement account.",go:"adj-mix"},
+ "adj-used":{t:"Used or earned vs. what's left",rule:"The adjusting entry records the part used up or earned this period, not the part still left over.",go:"adj-prepaid"},
+ "adj-months":{t:"Counting months and days",rule:"Count every month from the start date to Dec. 31, including both ends: July 1 to Dec. 31 is 6 months. Then multiply the monthly amount by that count.",go:"adj-prepaid"},
+ "adj-residual":{t:"Residual value in depreciation",rule:"Subtract the residual value first: (Cost − Residual) ÷ Useful life, then × months owned ÷ 12.",go:"adj-dep"},
+ "adj-contra":{t:"Credit Accumulated Depreciation, not the asset",rule:"Depreciation is credited to the contra-asset Accumulated Depreciation, so the asset's original cost stays on the balance sheet.",go:"adj-dep"},
+ "adj-identify":{t:"Deferral or accrual?",rule:"Cash moved first → deferral (prepaid expense, depreciation, unearned revenue). The work happened first → accrual (accrued revenue, accrued expense).",go:"adj-mix"},
+ "adj-interest":{t:"The interest formula",rule:"Interest = Principal × Annual rate × Months ÷ 12. The rate is per year, so only count the months that have passed.",go:"adj-accexp"},
+ category:{t:"Account categories",rule:"Owned → asset. Owed → liability. Earned → revenue. Used up → expense. Owner puts in → capital. Owner takes out → withdrawals.",go:"classify"},
+ normal:{t:"Normal balances",rule:"Assets, expenses and withdrawals have debit balances. Liabilities, capital and revenue have credit balances.",go:"classify",quick:true},
+ direction:{t:"Debit or credit?",rule:"An account increases on its normal-balance side and decreases on the other side. Assets go up with a debit; liabilities go up with a credit.",go:"classify",quick:true},
+ statement:{t:"Which statement an account goes on",rule:"Revenue and expenses → income statement. Capital and withdrawals → statement of changes in equity. Assets, liabilities and ending capital → balance sheet.",go:"classify"},
+ unearned:{t:"Unearned revenue vs revenue",rule:"Cash received before the work is done is a liability (Unearned Revenue). It only becomes revenue once the work is done.",go:"journal",types:["advance"]},
+ prepaid:{t:"Prepaid assets vs expenses",rule:"Paying now for future months creates an asset (Prepaid Rent, Prepaid Insurance). Paying for the current month only is an expense.",go:"journal",types:["prepRent","prepIns","rentMonth"]},
+ supplies:{t:"Supplies vs Supplies Expense",rule:"Buying supplies adds an asset. They only become Supplies Expense when they're used up.",go:"journal",types:["suppliesCash","suppliesCredit"]},
+ withdrawals:{t:"Withdrawals aren't expenses",rule:"Cash the owner takes for personal use is a withdrawal. It reduces equity but never goes on the income statement.",go:"journal",types:["withdraw"]},
+ collect:{t:"Collecting a receivable isn't new revenue",rule:"Revenue is recorded when the work is done. Collecting later swaps Accounts Receivable for Cash.",go:"journal",types:["serviceCredit","collect"]},
+ paying:{t:"Paying off a payable",rule:"The item was recorded when it was bought. Paying later reduces Accounts Payable and Cash. Don't record the item a second time.",go:"journal",types:["equipCredit","payAP"]},
+ apar:{t:"Payable vs receivable",rule:"Payable: the business owes someone. Receivable: someone owes the business.",go:"journal",types:["equipCredit","serviceCredit"]},
+ onaccount:{t:"\"On account\" means no cash yet",rule:"On account, on credit, billed, and \"will pay later\" all mean no cash moved. Use Accounts Payable or Accounts Receivable, not Cash.",go:"journal",types:["serviceCredit","utilCredit","suppliesCredit"]},
+ investment:{t:"Owner investments aren't revenue",rule:"When the owner puts in cash or assets, Capital increases. The business didn't earn it, so it isn't revenue.",go:"journal",types:[]},
+ rentvsbuy:{t:"Renting isn't buying",rule:"Rented equipment isn't owned, so the rent is an expense, not an asset.",go:"journal",types:["equipRent"]},
+ wrongacct:{t:"Picking the right accounts",rule:"Ask two questions: what did the business get, and what did it give up? Each answer is an account.",go:"analyze"},
+ missing:{t:"Leaving out an account",rule:"Every transaction affects at least two accounts. A compound entry affects three or more.",go:"analyze"},
+ balance:{t:"Entries that don't balance",rule:"In every journal entry, total debits must equal total credits.",go:"journal"},
+ amount:{t:"Wrong amounts",rule:"Read the amount carefully. \"Half\", \"the balance owing\" and \"partial payment\" each change the number.",go:"journal"},
+ posting:{t:"Posting to the right column",rule:"Copy each journal line into its ledger account in the same column. A journal debit is posted as a ledger debit.",go:"post"},
+ running:{t:"Running balances",rule:"After each posting, update the balance. A debit increases a debit-balance account and decreases a credit-balance account. A credit does the opposite.",go:"post"},
+ pr:{t:"Posting references",rule:"In the journal, the PR column shows the account number you posted to. In the ledger, it shows the journal page (G1).",go:"post"},
+ tbside:{t:"Trial balance columns",rule:"List each balance on its normal side: debit for assets, expenses and withdrawals; credit for liabilities, capital and revenue.",go:"trial"},
+ totals:{t:"Adding up totals",rule:"Add every line in the section, then check that each subtotal carries into the next total.",go:"statements"},
+ dates:{t:"Date lines",rule:"The income statement and statement of changes in equity cover a period (\"For the Month Ended…\"). The balance sheet and trial balance are at one date.",go:"statements"},
+ placing:{t:"Placing accounts on statements",rule:"Revenue and expenses → income statement. Capital and withdrawals → statement of changes in equity. Assets and liabilities → balance sheet, sorted into current and long-term.",go:"statements"}
+};
+let MK=store.get("mistakes",{});
+function logMistakes(list){
+  const seen=new Set();
+  list.forEach(c=>{if(c&&CONCEPTS[c]&&!seen.has(c)){seen.add(c);MK[c]=(MK[c]||0)+1;}});
+  if(seen.size){store.set("mistakes",MK);updateMkCount();}
+}
+function updateMkCount(){
+  const n=Object.values(MK).reduce((a,b)=>a+b,0);const el=$("mkCount");
+  el.hidden=!n;el.textContent=n;
+}
+let PROG=store.get("progress",{});
+function bump(k){PROG[k]=(PROG[k]||0)+1;store.set("progress",PROG);}
+
+/* ================= cases ================= */
+function aName(cs,id){if(id==="capital")return cs.owner+", Capital";if(id==="withdrawals")return cs.owner+", Withdrawals";return (cs.names&&cs.names[id])||CAT[id][0];}
+function aNo(cs,id){return (cs.nums&&cs.nums[id])||CAT[id][1];}
+const aT=id=>CAT[id][2];
+const WHY={
+ invest:"Cash comes in from the owner, so Cash (an asset) increases. The owner's claim grows, so Capital increases.",
+ investAsset:"The owner put assets into the business. Each asset increases, and Capital increases by their total value.",
+ equipCredit:"The business now owns more assets, and it owes the seller. The asset increases (debit) and Accounts Payable increases (credit).",
+ equipCash:"One asset goes up (the equipment) and another goes down (Cash). Nothing is owed.",
+ equipSplit:"The equipment is recorded at its full cost. Part was paid in cash and the rest is owed, so this is a compound entry.",
+ suppliesCash:"Supplies not used yet are an asset. Supplies increases and Cash decreases.",
+ suppliesCredit:"Supplies not used yet are an asset, and the business owes the supplier. Supplies increases and Accounts Payable increases.",
+ prepRent:"The payment covers future months, so it's an asset (Prepaid Rent) until each month is used up. Cash decreases.",
+ prepIns:"A one-year policy covers future months, so it's an asset (Prepaid Insurance). Cash decreases.",
+ insMonth:"The insurance covers only the current month, so it's used up this period: an expense. Cash decreases.",
+ serviceCash:"The work is done and the client paid, so revenue is earned and Cash increases.",
+ serviceCredit:"The work is done, so revenue is earned now even though the cash comes later. The customer owes the business, so Accounts Receivable increases.",
+ serviceSplit:"Revenue is the full value of the work. Part came in as cash and the rest is owed, so this is a compound entry.",
+ advance:"Cash came in, but the work isn't done yet. The business owes the customer the service, so Unearned Revenue (a liability) increases.",
+ collect:"Cash comes in and the customer owes less. There's no new revenue: it was recorded when the work was done.",
+ payAP:"Cash goes out and the business owes less. The item itself was recorded when it was bought.",
+ payExp:"The cost belongs to this period, so it's an expense. Cash decreases.",
+ utilCredit:"The bill is for this month, so it's an expense now. It hasn't been paid, so Accounts Payable increases.",
+ equipRent:"Renting means the business doesn't own the equipment. The rent is an expense, and it's owed to the supplier.",
+ withdraw:"The owner took cash for personal use. Withdrawals increase (which reduces equity) and Cash decreases. It isn't an expense."
+};
+function mk(key,o){return Object.assign({key,names:{},nums:{}},o);}
+const TEXTBOOK=[
+ mk("kara",{title:"Kara's Kiteboarding Adventures",src:"Lesson 2 problem · June 2023",owner:"Kara Morris",M:5,Y:2023,txns:[
+  {d:1,type:"invest",text:"Kara invested $15,000 cash into the business.",lines:[["cash","D",15000],["capital","C",15000]]},
+  {d:1,type:"insMonth",text:"Paid $400 to cover insurance for the month of June.",lines:[["insExp","D",400],["cash","C",400]]},
+  {d:3,type:"equipCredit",what:"kiteboarding equipment",text:"Purchased $12,000 worth of kiteboarding equipment on credit.",lines:[["equipment","D",12000],["ap","C",12000]]},
+  {d:6,type:"equipRent",text:"Rented additional kiteboarding equipment for $1,500 on account.",lines:[["equipRentExp","D",1500],["ap","C",1500]]},
+  {d:9,type:"serviceCredit",text:"Provided lessons to a group of clients for $3,500 on account.",lines:[["ar","D",3500],["teachRev","C",3500]]},
+  {d:14,type:"collect",ref:"June 9",text:"Collected $2,000 from credit customers.",lines:[["cash","D",2000],["ar","C",2000]]},
+  {d:28,type:"payAP",ref:"June 3",what:"kiteboarding equipment",text:"Paid for the equipment purchased on credit on June 3.",lines:[["ap","D",12000],["cash","C",12000]]}]}),
+ mk("west",{title:"West Secure",src:"Exercise 2-9 · July 2020",owner:"Manny Gill",M:6,Y:2020,nums:{equipment:150},txns:[
+  {d:1,type:"invest",text:"The owner, Manny Gill, invested $5,200 cash.",lines:[["cash","D",5200],["capital","C",5200]]},
+  {d:10,type:"equipCredit",what:"security equipment",text:"Purchased $2,700 of security equipment on credit.",lines:[["equipment","D",2700],["ap","C",2700]]},
+  {d:12,type:"serviceCash",text:"Provided security for a sold-out concert and received $12,000 cash from the client.",lines:[["cash","D",12000],["revenue","C",12000]]},
+  {d:14,type:"payExp",text:"Paid expenses of $3,700.",lines:[["expenses","D",3700],["cash","C",3700]]},
+  {d:15,type:"serviceCredit",text:"Provided security for a graduation event and sent the client a bill for $1,600.",lines:[["ar","D",1600],["revenue","C",1600]]},
+  {d:31,type:"withdraw",text:"The owner withdrew $270 cash for personal use.",lines:[["withdrawals","D",270],["cash","C",270]]}]}),
+ mk("hr",{title:"HR Solutions",src:"Problem 2-7A · May 2020",owner:"Elizabeth Wong",M:4,Y:2020,txns:[
+  {d:1,type:"investAsset",text:"Elizabeth invested $78,000 cash and office equipment with a fair value of $51,000 in the business.",lines:[["cash","D",78000],["offEquip","D",51000],["capital","C",129000]]},
+  {d:1,type:"prepRent",text:"Prepaid $15,300 cash for three months' rent for an office.",lines:[["prepRent","D",15300],["cash","C",15300]]},
+  {d:2,type:"equipCredit",what:"office equipment and supplies",text:"Bought office equipment for $25,500 and office supplies for $5,100, all on credit.",lines:[["offEquip","D",25500],["offSupplies","D",5100],["ap","C",30600]]},
+  {d:6,type:"serviceCash",text:"Completed a report on hiring solutions for a client and collected $8,300 cash.",lines:[["cash","D",8300],["servRev","C",8300]]},
+  {d:9,type:"serviceCredit",text:"Completed a $16,300 training program project for a client, who will pay within 30 days.",lines:[["ar","D",16300],["servRev","C",16300]]},
+  {d:10,type:"payAP",ref:"May 2",what:"office equipment and supplies",text:"Paid half of the account payable created on May 2.",lines:[["ap","D",15300],["cash","C",15300]]},
+  {d:19,type:"prepIns",text:"Paid $7,800 cash for the annual premium on an insurance policy.",lines:[["prepIns","D",7800],["cash","C",7800]]},
+  {d:22,type:"collect",ref:"May 9",text:"Received $13,100 as partial payment for the work completed on May 9.",lines:[["cash","D",13100],["ar","C",13100]]},
+  {d:25,type:"serviceCredit",text:"Developed a performance review process for another client for $5,580 on credit.",lines:[["ar","D",5580],["servRev","C",5580]]},
+  {d:25,type:"payExp",text:"Paid wages for May totalling $35,500.",lines:[["wagesExp","D",35500],["cash","C",35500]]},
+  {d:31,type:"withdraw",text:"Elizabeth withdrew $5,300 cash from the business for a trip to Paris in June.",lines:[["withdrawals","D",5300],["cash","C",5300]]},
+  {d:31,type:"suppliesCredit",text:"Purchased $1,750 of additional office supplies on credit.",lines:[["offSupplies","D",1750],["ap","C",1750]]},
+  {d:31,type:"payExp",text:"Paid $1,430 for the month's utility bill.",lines:[["utilExp","D",1430],["cash","C",1430]]}]}),
+ mk("stan",{title:"Stan Adams Landscaping",src:"QS 2-13 · January 2020",owner:"Stan Adams",M:0,Y:2020,names:{servRev:"Landscaping Revenue"},txns:[
+  {d:3,type:"investAsset",text:"Stan Adams opened a landscaping business by investing $60,000 cash and equipment with a $40,000 fair value.",lines:[["cash","D",60000],["equipment","D",40000],["capital","C",100000]]},
+  {d:4,type:"suppliesCredit",text:"Purchased office supplies on credit for $340.",lines:[["offSupplies","D",340],["ap","C",340]]},
+  {d:6,type:"serviceCash",text:"Received $5,200 for providing landscaping services to a customer.",lines:[["cash","D",5200],["servRev","C",5200]]},
+  {d:15,type:"payAP",ref:"January 4",what:"office supplies",text:"Paid $200 toward the office supplies purchase of January 4.",lines:[["ap","D",200],["cash","C",200]]},
+  {d:16,type:"suppliesCredit",text:"Purchased $700 of office supplies on account.",lines:[["offSupplies","D",700],["ap","C",700]]},
+  {d:30,type:"payAP",ref:"January 4",what:"office supplies",text:"Paid the balance owing for the office supplies purchase of January 4.",lines:[["ap","D",140],["cash","C",140]]}]}),
+ mk("dee",{title:"Dee Bell Company",src:"QS 2-9 · May 2023 · journal only",owner:"Dee Bell",M:4,Y:2023,journalOnly:true,names:{vehicles:"Car"},txns:[
+  {d:2,type:"investAsset",text:"Dee Bell transferred her personal car, valued at $8,000, into the business.",lines:[["vehicles","D",8000],["capital","C",8000]]},
+  {d:10,type:"serviceCredit",text:"Did $4,000 of work for a customer on account.",lines:[["ar","D",4000],["revenue","C",4000]]},
+  {d:12,type:"advance",text:"Collected $10,000 from a customer for work to be done in July.",lines:[["cash","D",10000],["unearned","C",10000]]},
+  {d:15,type:"payExp",text:"Paid wages of $6,000.",lines:[["wagesExp","D",6000],["cash","C",6000]]},
+  {d:16,type:"collect",ref:"May 10",text:"Collected $4,000 from the customer of May 10.",lines:[["cash","D",4000],["ar","C",4000]]},
+  {d:22,type:"payAP",what:"earlier purchases",text:"Paid $3,000 of the outstanding accounts payable.",lines:[["ap","D",3000],["cash","C",3000]]}]}),
+ mk("qs212",{title:"Journal drill",src:"QS 2-12 · May 2023 · journal only",owner:"Owner",M:4,Y:2023,journalOnly:true,txns:[
+  {d:1,type:"equipCredit",what:"equipment",text:"Purchased equipment on account; $500.",lines:[["equipment","D",500],["ap","C",500]]},
+  {d:2,type:"payAP",ref:"May 1",what:"equipment",text:"Paid for the equipment purchased on May 1.",lines:[["ap","D",500],["cash","C",500]]},
+  {d:3,type:"suppliesCash",text:"Purchased supplies for cash; $100.",lines:[["supplies","D",100],["cash","C",100]]},
+  {d:4,type:"payExp",text:"Paid wages to employees; $2,000.",lines:[["wagesExp","D",2000],["cash","C",2000]]},
+  {d:5,type:"serviceCash",text:"Performed services for a client and collected cash; $750.",lines:[["cash","D",750],["servRev","C",750]]},
+  {d:6,type:"serviceCredit",text:"Did work for a customer on credit; $2,500.",lines:[["ar","D",2500],["servRev","C",2500]]},
+  {d:7,type:"collect",ref:"May 6",text:"Collected the amount owing from the customer of May 6.",lines:[["cash","D",2500],["ar","C",2500]]}]})
+];
+const BIZ=[
+ {name:"Lakeshore Lawn Care",owner:"Priya Shah",rev:"Lawn Care Revenue",equip:"Lawn Equipment"},
+ {name:"Bronte Harbour Boat Tours",owner:"Marcus Leblanc",rev:"Tour Revenue",equip:"Boat Equipment"},
+ {name:"Oakville Tutoring Co.",owner:"Mei Chen",rev:"Tutoring Revenue",equip:"Computer Equipment"},
+ {name:"Northern Lights Photography",owner:"Jordan Okafor",rev:"Photography Revenue",equip:"Camera Equipment"},
+ {name:"Glen Abbey Golf Lessons",owner:"Sam Whitfield",rev:"Lesson Revenue",equip:"Golf Equipment"},
+ {name:"Paws & Claws Dog Walking",owner:"Alex Moreau",rev:"Walking Revenue",equip:"Grooming Equipment"},
+ {name:"Sixteen Mile Canoe Rentals",owner:"Tara Singh",rev:"Rental Revenue",equip:"Canoe Equipment"},
+ {name:"Trafalgar Tech Repair",owner:"Daniel Kim",rev:"Repair Revenue",equip:"Repair Tools"},
+ {name:"Maple Leaf Event Planning",owner:"Olivia Tremblay",rev:"Planning Revenue",equip:"Décor Equipment"},
+ {name:"Kerr Street Fitness Coaching",owner:"Nadia Haddad",rev:"Coaching Revenue",equip:"Fitness Equipment"}
+];
+
+function genCase(code,focusTypes){
+  const seed=parseInt(code.slice(1),10)||1; const rng=mulberry32(seed*9973+17);
+  const ri=(a,b,s)=>a+s*Math.floor(rng()*(Math.floor((b-a)/s)+1));
+  const pick=a=>a[Math.floor(rng()*a.length)];
+  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const b=pick(BIZ), M=Math.floor(rng()*12), Y=2026, last=new Date(Y,M+1,0).getDate(), MN=MONTHS[M], NEXT=MONTHS[(M+1)%12];
+  const first=b.owner.split(" ")[0], eq=b.equip, eql=eq.toLowerCase();
+  const cs={key:code,title:b.name,src:"Practice set "+code+(focusTypes&&focusTypes.length?" · targeted":""),owner:b.owner,M,Y,names:{servRev:b.rev,equipment:eq},nums:{},txns:[]};
+  let cash=0; const ap=[], ar=[];
+  const add=(type,text,lines,extra)=>{const t=Object.assign({type,text,lines},extra||{});cs.txns.push(t);lines.forEach(l=>{if(l[0]==="cash")cash+=l[1]==="D"?l[2]:-l[2];});return t;};
+  const room=v=>Math.max(50,Math.min(v,Math.floor((cash-400)/50)*50));
+  const c0=ri(12000,30000,500);
+  if(rng()<0.45){const e0=ri(3000,9000,500);add("investAsset",`${b.owner} invested $${fmt(c0)} cash and ${eql} worth $${fmt(e0)} to start the business.`,[["cash","D",c0],["equipment","D",e0],["capital","C",c0+e0]]);}
+  else add("invest",`${b.owner} invested $${fmt(c0)} cash to start the business.`,[["cash","D",c0],["capital","C",c0]]);
+  cs.txns[0].d=1;
+  const early=shuffle([pick(["equipCredit","equipCredit","equipCash","equipSplit"]),pick(["prepRent","prepIns"]),pick(["suppliesCash","suppliesCredit"])]);
+  const mid=shuffle(["serviceCash",pick(["serviceCredit","serviceCredit","serviceSplit"])].concat(rng()<0.7?["advance"]:[]));
+  const settle=shuffle(["collect","payAP"]);
+  const late=shuffle(["wages",pick(["utilities","advertising","rentMonth","utilCredit","equipRent"]),"withdraw"]);
+  (focusTypes||[]).forEach(t=>{if(t==="collect"||t==="payAP")settle.push(t);else mid.push(t);});
+  const plan=[...early,...mid,...settle,...late];
+  const pool=[];for(let d=2;d<=last;d++)pool.push(d);
+  const days=shuffle(pool).slice(0,plan.length).sort((x,y)=>x-y);
+  plan.forEach((t0,k)=>{
+    let t=t0; const d=days[k], when=MN+" "+d; let tx, v;
+    if(t==="collect"&&!ar.length)t="serviceCredit";
+    if(t==="payAP"&&!ap.length)t="suppliesCredit";
+    switch(t){
+     case "equipCredit": v=ri(2000,9000,100); tx=add(t,pick([`Purchased $${fmt(v)} of ${eql} on credit.`,`Bought ${eql} for $${fmt(v)} on account.`]),[["equipment","D",v],["ap","C",v]],{what:eql}); ap.push({d:when,v,what:eql}); break;
+     case "equipCash": v=room(ri(1000,4000,100)); tx=add(t,`Purchased ${eql} for $${fmt(v)} cash.`,[["equipment","D",v],["cash","C",v]]); break;
+     case "equipSplit": { v=ri(3000,8000,100); const p=room(Math.round(v*pick([.25,.4,.5])/100)*100); tx=add(t,`Bought ${eql} costing $${fmt(v)}. Paid $${fmt(p)} cash and agreed to pay the rest within 30 days.`,[["equipment","D",v],["cash","C",p],["ap","C",v-p]],{what:eql}); ap.push({d:when,v:v-p,what:eql}); break; }
+     case "prepRent": { const m=pick([2,3,6]); let per=ri(500,1400,50); per=Math.max(50,Math.min(per,Math.floor((cash-400)/m/50)*50)); v=m*per; tx=add(t,`Prepaid $${fmt(v)} cash for ${m} months' rent on a workspace.`,[["prepRent","D",v],["cash","C",v]]); break; }
+     case "prepIns": v=room(ri(900,2400,60)); tx=add(t,`Paid $${fmt(v)} cash for a one-year insurance policy.`,[["prepIns","D",v],["cash","C",v]]); break;
+     case "suppliesCash": v=room(ri(150,900,25)); tx=add(t,`Purchased supplies for $${fmt(v)} cash.`,[["supplies","D",v],["cash","C",v]]); break;
+     case "suppliesCredit": v=ri(200,1200,25); tx=add(t,pick([`Purchased $${fmt(v)} of supplies on account.`,`Bought supplies for $${fmt(v)}, to be paid next month.`]),[["supplies","D",v],["ap","C",v]],{what:"supplies"}); ap.push({d:when,v,what:"supplies"}); break;
+     case "serviceCash": v=ri(1500,6000,50); tx=add(t,pick([`Completed work for a client and collected $${fmt(v)} cash.`,`Received $${fmt(v)} cash for services provided today.`]),[["cash","D",v],["servRev","C",v]]); break;
+     case "serviceCredit": v=ri(1200,5000,50); tx=add(t,pick([`Did $${fmt(v)} of work for a customer, who will pay within 30 days.`,`Completed a $${fmt(v)} job and sent the client a bill.`,`Provided services to a client for $${fmt(v)} on account.`]),[["ar","D",v],["servRev","C",v]]); ar.push({d:when,v}); break;
+     case "serviceSplit": { v=ri(2000,6000,100); const p=Math.round(v*pick([.3,.5])/100)*100; tx=add(t,`Completed a $${fmt(v)} job. The client paid $${fmt(p)} cash and will pay the rest next month.`,[["cash","D",p],["ar","D",v-p],["servRev","C",v]]); ar.push({d:when,v:v-p}); break; }
+     case "advance": v=ri(600,3000,50); tx=add(t,`Received $${fmt(v)} from a client for work to be done in ${NEXT}.`,[["cash","D",v],["unearned","C",v]]); break;
+     case "collect": { const it=ar.shift(); const full=rng()<0.55||it.v<200; v=full?it.v:Math.max(50,Math.round(it.v*pick([.5,.6,.75])/50)*50); tx=add(t,full?`Collected the full amount owing from the customer billed on ${it.d}.`:`Received $${fmt(v)} as partial payment for the work done on ${it.d}.`,[["cash","D",v],["ar","C",v]],{ref:it.d}); break; }
+     case "payAP": { const it=ap.shift(); let half=(rng()<0.4&&it.v%100===0); v=half?it.v/2:it.v; let text=half?`Paid half of the amount owing for the ${it.what} bought on ${it.d}.`:`Paid for the ${it.what} purchased on ${it.d}.`;
+       if(v>cash-400){v=room(v);text=`Paid $${fmt(v)} toward the ${it.what} bought on ${it.d}.`;}
+       tx=add(t,text,[["ap","D",v],["cash","C",v]],{ref:it.d,what:it.what}); break; }
+     case "wages": v=room(ri(800,3000,50)); tx=add("payExp",`Paid wages of $${fmt(v)}.`,[["wagesExp","D",v],["cash","C",v]]); break;
+     case "utilities": v=room(ri(150,600,10)); tx=add("payExp",`Paid the $${fmt(v)} utility bill for ${MN}.`,[["utilExp","D",v],["cash","C",v]]); break;
+     case "advertising": v=room(ri(200,900,50)); tx=add("payExp",`Paid $${fmt(v)} for advertising in ${MN}.`,[["advExp","D",v],["cash","C",v]]); break;
+     case "rentMonth": v=room(ri(600,1500,50)); tx=add("payExp",`Paid $${fmt(v)} rent for ${MN}.`,[["rentExp","D",v],["cash","C",v]]); break;
+     case "utilCredit": v=ri(150,600,10); tx=add(t,`Received the $${fmt(v)} utility bill for ${MN}, to be paid next month.`,[["utilExp","D",v],["ap","C",v]]); break;
+     case "equipRent": v=ri(300,1500,50); tx=add(t,`Rented extra ${eql} for $${fmt(v)} on account.`,[["equipRentExp","D",v],["ap","C",v]]); break;
+     case "withdraw": v=room(ri(300,1500,50)); tx=add(t,`${first} withdrew $${fmt(v)} cash for personal use.`,[["withdrawals","D",v],["cash","C",v]]); break;
+    }
+    tx.d=d;
+  });
+  return cs;
+}
+function getCase(key){
+  const tb=TEXTBOOK.find(c=>c.key===key); if(tb) return tb;
+  if(/^P\d{4}$/.test(key)) return genCase(key);
+  return TEXTBOOK[0];
+}
+const newPracticeCode=()=>"P"+(1000+Math.floor(Math.random()*9000));
+function caseAccts(cs){const s=new Set();cs.txns.forEach(t=>t.lines.forEach(l=>s.add(l[0])));return [...s].sort((a,b)=>aNo(cs,a)-aNo(cs,b));}
+function caseRev(cs){for(const t of cs.txns)for(const l of t.lines)if(aT(l[0])==="R")return l[0];return "servRev";}
+function choices(cs){
+  const s=new Set(caseAccts(cs)); const rev=caseRev(cs);
+  ["cash","ar","ap","unearned","capital","withdrawals",rev].forEach(x=>s.add(x));
+  const base=[...s];
+  [["prepRent","rentExp"],["prepIns","insExp"],["supplies","suppliesExp"],["offSupplies","suppliesExp"],["equipRentExp","equipment"],["wagesExp","wagesPay"]].forEach(([x,y])=>{if(base.includes(x))s.add(y);if(base.includes(y)&&x!=="offSupplies"&&x!=="wagesExp")s.add(x);});
+  return [...s].sort((a,b)=>aName(cs,a).localeCompare(aName(cs,b)));
+}
+function balances(cs){const b={};cs.txns.forEach(t=>t.lines.forEach(([a,s,v])=>{b[a]=(b[a]||0)+(s==="D"?v:-v);}));const out={};Object.keys(b).forEach(a=>{out[a]=TYPES[aT(a)].normal==="D"?b[a]:-b[a];});return out;}
+const lastDay=cs=>new Date(cs.Y,cs.M+1,0).getDate();
+const dshort=(cs,d)=>MONTHS[cs.M].slice(0,3)+" "+d;
+
+/* ================= mistake explanations ================= */
+function dirMsg(cs,a,side){
+  const t=aT(a),T=TYPES[t],inc=side===T.normal,dir=inc?"inc":"dec";
+  return `${aName(cs,a)} ${inc?"increases":"decreases"} here (${REASON[t][dir]}). ${cap(T.pl)} ${inc?"increase":"decrease"} with a ${SIDE[side]}.`;
+}
+function trapFor(a,tx,cs){
+  const has=id=>tx.lines.some(l=>l[0]===id), hasT=T=>tx.lines.some(l=>aT(l[0])===T), t=aT(a), N=id=>aName(cs,id);
+  const ref=tx.ref?" on "+tx.ref:"";
+  if(has("unearned")&&t==="R") return ["unearned","The work hasn't been done yet, so it isn't revenue. The business owes the customer the service: use Unearned Revenue, a liability."];
+  if(a==="unearned"&&hasT("R")) return ["unearned","The work is already done, so this revenue is earned now. Unearned Revenue is only for cash received before the work is done."];
+  if(has("withdrawals")&&t==="E") return ["withdrawals","The owner took this for personal use, not to run the business. Use "+N("withdrawals")+", not an expense."];
+  if(a==="withdrawals") return ["withdrawals","Withdrawals are only for cash or assets the owner takes for personal use. Nothing here is personal."];
+  const pre={prepRent:"rentExp",prepIns:"insExp",prepAdv:"advExp"};
+  for(const p in pre){const e=pre[p];
+    if(has(p)&&a===e) return ["prepaid","This payment covers future months, so the business has an asset until it's used up: "+N(p)+"."];
+    if(has(e)&&a===p) return ["prepaid","This only covers the current month, which is used up by month end. That makes it an expense: "+N(e)+"."];}
+  if(a==="suppliesExp"&&(has("supplies")||has("offSupplies"))) return ["supplies","The supplies haven't been used yet, so they're an asset. Use "+N(has("supplies")?"supplies":"offSupplies")+"."];
+  if(tx.type==="collect"&&t==="R") return ["collect","Revenue was already recorded"+ref+" when the work was done. Collecting now just turns Accounts Receivable into Cash."];
+  if(tx.type==="payAP"&&(t==="A"||t==="E")&&a!=="cash") return ["paying","The "+(tx.what||"item")+" was already recorded"+ref+". Paying for it now settles the debt, so Accounts Payable goes down."];
+  if(t==="R"&&tx.lines.some(l=>l[0]==="capital"&&l[1]==="C")) return ["investment","Money or assets the owner puts in aren't earned, so they aren't revenue. Use "+N("capital")+"."];
+  if(has("ap")&&a==="ar") return ["apar","Receivable means someone owes the business. Here the business owes someone, so it's Accounts Payable."];
+  if(has("ar")&&a==="ap") return ["apar","Payable means the business owes someone. Here a customer owes the business, so it's Accounts Receivable."];
+  if(a==="cash"&&!has("cash")&&(has("ap")||has("ar"))) return ["onaccount","On account (or on credit, or billed) means no cash changed hands yet. Use "+(has("ap")?"Accounts Payable":"Accounts Receivable")+" instead of Cash."];
+  if(has("equipRentExp")&&t==="A"&&!CAT[a][3]) return ["rentvsbuy","Renting isn't buying. The business doesn't own this equipment, so the cost is Equipment Rental Expense."];
+  if(a==="capital") return ["wrongacct","Capital only changes here when the owner puts something into the business. Nothing in this transaction comes from the owner."];
+  if(a==="ap"&&has("cash")&&!has("ap")) return ["onaccount","The business paid cash, so nothing is owed. Accounts Payable doesn't change."];
+  if(a==="ar"&&has("cash")&&!has("ar")) return ["onaccount","The customer paid cash, so nothing is owed to the business. Accounts Receivable doesn't change."];
+  if(t==="R"&&!hasT("R")) return ["wrongacct","Nothing was earned in this transaction, so no revenue account is involved."];
+  if(t==="E"&&!hasT("E")) return ["wrongacct","Nothing was used up in this transaction, so no expense is involved."];
+  return ["wrongacct",N(a)+" isn't affected by this transaction. Ask: what did the business get, and what did it give up?"];
+}
+function missingHint(tx,a){
+  const t=aT(a);
+  const m={A:"Something the business owns also changes.",L:"Think about whether the business now owes something, or owes less.",R:"Was anything earned?",E:"Was a cost used up?",C:"Did the owner put something into the business?",W:"Did the owner take something out?"}[t];
+  return m+(tx.lines.length>2?" This is a compound entry with "+tx.lines.length+" accounts.":"");
+}
+function amtHint(tx){
+  const s=tx.text.toLowerCase();
+  if(s.includes("half")) return "Take half of the original amount.";
+  if(s.includes("balance owing")) return "Subtract what was already paid from the original amount.";
+  if(s.includes("full amount owing")||s.includes("amount owing")) return "Look back at the original transaction to find the full amount owed.";
+  if(tx.lines.length>2) return "In a compound entry, each account gets its own part of the total. Check how the total splits.";
+  return "Re-read the amount in the transaction.";
+}
+
+/* ================= state ================= */
+const S={view:"home",
+  ch:null,
+  cl:{mode:"table",items:[],ans:{},checked:false,res:{},qf:null,owner:"Yoojin Chang"},
+  sb:{scn:null,placed:{},selected:null,tab:"is",hints:false,checked:false,marks:{}}
+};
+function freshLesson(){return {i:0,rows:{},att:{},done:{},fb:{},hint:{}};}
+function loadCase(key,focus){
+  const cs=focus?genCase(key,focus):getCase(key);
+  S.ch={key,cs,an:freshLesson(),jr:freshLesson(),po:{pr:{},lg:{},checked:false,res:null},tb:{v:{},date:"",checked:false,res:null}};
+  if(!focus)store.set("case",key);
+}
+
+/* ================= router ================= */
+const CH2=[["classify","Classify","Accounts, normal balances, debit/credit rules"],["analyze","Analyze","Which accounts change, and which way"],["journal","Journal","Record entries in the general journal"],["post","Post","Post the journal to ledger accounts"],["trial","Trial balance","Prove debits equal credits"]];
+function route(){
+  const h=(location.hash||"#home").slice(1);
+  S.view=["home","ch2","ch3","statements","classify","analyze","journal","post","trial","mistakes",...CH3.map(c=>c[0])].includes(h)?h:"home";
+  render();window.scrollTo(0,0);
+}
+function crumbs(v,isCh,isCh3){
+  const c=[`<a href="#home">Home</a>`],sep=`<span class="sep" aria-hidden="true">›</span>`;
+  const here=t=>`<span class="here" aria-current="page">${esc(t)}</span>`;
+  if(v==="statements")c.push(here("Build statements"));
+  else if(v==="mistakes")c.push(here("Weak spots"));
+  else if(v==="ch2")c.push(here("Chapter 2"));
+  else if(v==="ch3")c.push(here("Chapter 3"));
+  else if(isCh){const k=CH2.findIndex(x=>x[0]===v);c.push(`<a href="#ch2">Chapter 2</a>`,here(`Step ${k+1}: ${CH2[k][1]}`));}
+  else if(isCh3){const k=CH3.findIndex(x=>x[0]===v);c.push(`<a href="#ch3">Chapter 3</a>`,here(k<5?`Step ${k+1}: ${CH3[k][1]}`:CH3[k][1]));}
+  return c.join(sep);
+}
+function lessonNav(v,isCh,isCh3){
+  const L=isCh?CH2:CH3,k=L.findIndex(x=>x[0]===v),menu=isCh?"ch2":"ch3";
+  const prev=k>0?`<a class="btn" href="#${L[k-1][0]}">← ${esc(L[k-1][1])}</a>`:`<a class="btn" href="#${menu}">← Chapter ${isCh?2:3} menu</a>`;
+  const next=k<L.length-1?`<a class="btn primary" href="#${L[k+1][0]}">Next: ${esc(L[k+1][1])} →</a>`:(isCh?`<a class="btn primary" href="#statements">Next: Build the statements →</a>`:`<a class="btn primary" href="#ch3">Back to Chapter 3 menu</a>`);
+  return `<nav class="lesson-nav" aria-label="Lesson navigation">${prev}${next}</nav>`;
+}
+function render(){
+  const v=S.view, isCh=CH2.some(c=>c[0]===v), isCh3=CH3.some(c=>c[0]===v);
+  document.body.classList.toggle("is-home",v==="home");
+  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===v));
+  $("crumbs").innerHTML=crumbs(v,isCh,isCh3);
+  $("subnav").hidden=true;
+  $("selbar").hidden=!(v==="statements"&&S.sb.selected);
+  const fn={home:vHome,ch2:()=>vMenu(2),ch3:()=>vMenu(3),statements:vStatements,classify:vClassify,analyze:()=>vEntry("an"),journal:()=>vEntry("jr"),post:vPost,trial:vTrial,mistakes:vMistakes}[v]||(isCh3?()=>vAdj(v):vHome);
+  $("view").innerHTML=fn()+((isCh||isCh3)?lessonNav(v,isCh,isCh3):"");
+  if(v==="statements")sbAfterRender();
+  if(isCh3&&S.adj.focus){const el=$(S.adj.focus);S.adj.focus=null;if(el)el.focus({preventScroll:true});}
+}
+
+/* ================= home ================= */
+function vHome(){
+  const ch2Done=CH2.filter(c=>PROG[c[0]]).length, ch3Done=CH3.filter(c=>PROG[c[0]]).length, mk=Object.values(MK).reduce((a,b)=>a+b,0);
+  return `<section class="title">
+    <div class="title-head"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span><h1>Ledger Lab</h1>
+    <p>Accounting practice for BAF3M. Pick where you want to go.</p></div>
+    <div class="doors">
+      <a class="door" href="#statements"><span class="dn" aria-hidden="true">1</span><h2>Build statements</h2><p>Turn a list of account balances into the income statement, statement of changes in equity and balance sheet.</p><span class="prog">${PROG.statements?`Done ${PROG.statements} time${PROG.statements>1?"s":""}`:"Not started"}</span><span class="go">Start →</span></a>
+      <a class="door" href="#ch2"><span class="dn" aria-hidden="true">2</span><h2>Chapter 2: The accounting cycle</h2><p>Debits and credits, journal entries, posting to the ledger, and the trial balance.</p><span class="prog">${ch2Done} of ${CH2.length} steps done</span><span class="go">Open chapter →</span></a>
+      <a class="door" href="#ch3"><span class="dn" aria-hidden="true">3</span><h2>Chapter 3: Adjusting entries</h2><p>The five year-end adjustments: prepaids, depreciation, unearned revenue and accruals.</p><span class="prog">${ch3Done} of ${CH3.length} steps practised</span><span class="go">Open chapter →</span></a>
+    </div>
+    <div class="title-foot"><a class="btn" href="#mistakes">Weak spots${mk?` (${mk})`:""}</a><button class="btn" type="button" data-act="rules">Debit &amp; credit rules</button></div>
+  </section>`;
+}
+function vMenu(n){
+  const L=n===2?CH2:CH3, nextIdx=L.findIndex(c=>!PROG[c[0]]);
+  const plain2={classify:"Learn what each account is and which side it goes on.",analyze:"Decide which accounts change in each transaction, and whether they go up or down.",journal:"Write each transaction as a journal entry.",post:"Copy the journal entries into the ledger accounts.",trial:"List the balances and check debits equal credits."};
+  const items=L.map((c,k)=>{const done=!!PROG[c[0]],nx=k===nextIdx,sc=n===3?(S.adj.score[c[0]]||{}).c||0:0;
+    const tag=done?(n===3?`✓ ${sc} correct`:"✓ Done"):nx?"Start here":"";
+    return `<li class="step${done?" done":""}${nx?" next":""}"><a href="#${c[0]}"><span class="sn" aria-hidden="true">${done?"✓":(k<5?k+1:"★")}</span><span><b>${k<5?`Step ${k+1}: `:""}${esc(c[1])}</b><small>${esc(n===2?plain2[c[0]]:c[2])}</small></span><span class="tag">${tag}</span></a></li>`;}).join("");
+  const head=n===2?`<p class="eyebrow">Chapter 2</p><h1>The accounting cycle</h1><p class="lede">Work through the steps in order. Steps 2 to 5 use the same set of transactions, so you follow one business from start to finish.</p>`
+    :`<p class="eyebrow">Chapter 3</p><h1>Adjusting entries</h1><p class="lede">Each step teaches one adjustment, then gives you practice problems. Finish with mixed review, where you also work out which adjustment it is.</p>`;
+  const after=n===2?`<p style="margin-top:16px"><a class="btn" href="#statements">After step 5: Build the statements →</a></p>`
+    :`<details class="panel adj-cheat" style="max-width:780px"><summary>Cheat sheet: all five adjustments</summary><div class="scroll"><table><thead><tr><th>Adjustment</th><th>Debit</th><th>Credit</th><th>If you forget it</th></tr></thead><tbody>
+    <tr><td><b>Prepaid expenses</b></td><td>Insurance / Rent / Supplies Expense</td><td>Prepaid Insurance / Prepaid Rent / Supplies</td><td>${ADJ_OMIT.prepaid}</td></tr>
+    <tr><td><b>Depreciation</b></td><td>Depreciation Expense</td><td>Accumulated Depreciation</td><td>${ADJ_OMIT.dep}</td></tr>
+    <tr><td><b>Unearned revenue</b></td><td>Unearned Revenue</td><td>Service Revenue</td><td>${ADJ_OMIT.unearned}</td></tr>
+    <tr><td><b>Accrued revenue</b></td><td>Accounts (or Interest) Receivable</td><td>Service Revenue (or Interest Income)</td><td>${ADJ_OMIT.accrev}</td></tr>
+    <tr><td><b>Accrued expenses</b></td><td>Salaries / Interest / Utilities Expense</td><td>Salaries / Interest / Accounts Payable</td><td>${ADJ_OMIT.accexp}</td></tr></tbody></table></div></details>`;
+  return `<div class="page-head"><div>${head}</div></div><ol class="steps">${items}</ol>${after}`;
+}
+
+/* ================= Lesson 1: classify ================= */
+const CL_POOL=Object.keys(CAT).filter(k=>!["revenue","expenses"].includes(k));
+function newClassify(tricky){
+  const rnd=()=>Math.random(), pick=a=>a[Math.floor(rnd()*a.length)];
+  const pool=tricky?Object.keys(TIPS):CL_POOL;
+  const byT=t=>pool.filter(k=>aT(k)===t);
+  const items=new Set();
+  ["A","L","R","E"].forEach(t=>{const p=byT(t);if(p.length)items.add(pick(p));});
+  items.add(pick(["capital","withdrawals"]));
+  while(items.size<8)items.add(pick(pool));
+  S.cl.items=[...items].sort(()=>rnd()-.5);S.cl.ans={};S.cl.checked=false;S.cl.res={};
+  S.cl.owner=pick(BIZ).owner;
+}
+function newQuick(focus){
+  const qs=[];const kinds=["inc","dec","normal"];
+  const pool=focus==="tricky"?Object.keys(TIPS):CL_POOL;
+  for(let k=0;k<12;k++)qs.push({a:pool[Math.floor(Math.random()*pool.length)],k:kinds[Math.floor(Math.random()*3)]});
+  S.cl.qf={qs,i:0,score:0,answered:null,owner:BIZ[Math.floor(Math.random()*BIZ.length)].owner};
+}
+const OPTS={
+  cat:[["","Category…"],["A","Asset"],["L","Liability"],["C","Owner's capital"],["W","Withdrawals"],["R","Revenue"],["E","Expense"]],
+  stmt:[["","Statement…"],["is","Income Statement"],["sce","Changes in Equity"],["bs","Balance Sheet"]],
+  normal:[["","Normal…"],["D","Debit"],["C","Credit"]],
+  dr:[["","A debit…"],["inc","Increases"],["dec","Decreases"]],
+  cr:[["","A credit…"],["inc","Increases"],["dec","Decreases"]]
+};
+const CL_LBL={cat:"Category",stmt:"Statement",normal:"Normal balance",dr:"Effect of a debit",cr:"Effect of a credit"};
+function clCorrect(id){const t=aT(id),T=TYPES[t];return {cat:t,stmt:T.stmt,normal:T.normal,dr:T.normal==="D"?"inc":"dec",cr:T.normal==="C"?"inc":"dec"};}
+function vClassify(){
+  if(!S.cl.items.length)newClassify(false);
+  const mode=S.cl.mode;
+  const head=`<div class="page-head"><div><p class="eyebrow">Lesson 1 · Intro to debits and credits</p><h1>Classify accounts</h1><p class="lede">Every account has a category, a statement it belongs on, and a normal balance. The normal balance tells you which side increases it.</p></div></div>
+  <div class="modes" role="group" aria-label="Drill type"><button data-act="cl-mode" data-m="table" aria-pressed="${mode==="table"}">Classify table (Exercise 2-1 style)</button><button data-act="cl-mode" data-m="quick" aria-pressed="${mode==="quick"}">Debit or credit? (QS 2-2 to 2-4 style)</button></div>`;
+  if(mode==="quick")return head+vQuick();
+  const cs={owner:S.cl.owner,names:{}};
+  const res=S.cl.res;
+  const rows=S.cl.items.map((id,i)=>{
+    const r=res[i]||{};const all=S.cl.checked&&r.ok;
+    const sel=f=>`<label><span>${CL_LBL[f]}</span><select id="cl-${i}-${f}" data-cl="${i}:${f}" class="${S.cl.checked?(r[f]?"ok":"bad"):""}" aria-label="${CL_LBL[f]} for ${esc(aName(cs,id))}">${OPTS[f].map(([v,l])=>`<option value="${v}"${(S.cl.ans[i]||{})[f]===v?" selected":""}>${l}</option>`).join("")}</select></label>`;
+    return `<div class="cl-item${all?" okall":""}"><div class="cl-top"><span class="nm">${String.fromCharCode(97+i)}. ${esc(aName(cs,id))}</span>${["cat","stmt","normal","dr","cr"].map(sel).join("")}</div>${S.cl.checked&&!r.ok?`<div class="cl-why"><ul>${r.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`:""}</div>`;
+  }).join("");
+  let summary="";
+  if(S.cl.checked){const n=S.cl.items.filter((_,i)=>res[i].ok).length;
+    summary=n===S.cl.items.length?`<div class="fb ok"><h3>All ${n} accounts are right.</h3><p>Try another round, or switch to the debit-or-credit drill.</p></div>`
+      :`<div class="fb bad"><h3>${n} of ${S.cl.items.length} accounts fully right.</h3><p>Read the red notes under each account, fix the red boxes, then check again.</p></div>`;}
+  return head+`<div class="stack"><div class="row-btns"><button class="btn primary" data-act="cl-check">Check my work</button><button class="btn" data-act="cl-new">New accounts</button><button class="btn" data-act="cl-tricky">Tricky accounts only</button><button class="btn" data-act="cl-reveal">Show answers</button></div>${summary}
+  <div class="cl-head" aria-hidden="true"><span>Account</span><span>Category</span><span>Statement</span><span>Normal balance</span><span>A debit</span><span>A credit</span></div>
+  <div class="cl-list">${rows}</div></div>`;
+}
+function checkClassify(){
+  const concepts=[];
+  S.cl.items.forEach((id,i)=>{
+    const c=clCorrect(id),a=S.cl.ans[i]||{},T=TYPES[c.cat],nm=aName({owner:S.cl.owner,names:{}},id);
+    const r={why:[]};
+    ["cat","stmt","normal","dr","cr"].forEach(f=>{r[f]=a[f]===c[f]||(f==="stmt"&&c.cat==="C"&&a.stmt==="bs");});
+    if(!r.cat){r.why.push(TIPS[id]||`${nm} is ${T.a}: ${T.why}.`);concepts.push("category");}
+    if(!r.stmt){r.why.push(c.cat==="C"?"Capital starts the statement of changes in equity (its ending balance also goes on the balance sheet).":`${cap(T.pl)} go on the ${STMTS[c.stmt]}.`);concepts.push("statement");}
+    if(!r.normal){r.why.push(`${cap(T.pl)} have a ${SIDE[c.normal]} normal balance.`+(c.cat==="W"||c.cat==="E"?" They reduce equity, so they work opposite to Capital.":""));concepts.push("normal");}
+    if(!r.dr||!r.cr){r.why.push(`Because the normal balance is a ${SIDE[c.normal]}, a ${SIDE[c.normal]} increases it and a ${SIDE[OPP[c.normal]]} decreases it.`);concepts.push("direction");}
+    r.ok=r.cat&&r.stmt&&r.normal&&r.dr&&r.cr;S.cl.res[i]=r;
+  });
+  S.cl.checked=true;logMistakes(concepts);
+  if(S.cl.items.every((_,i)=>S.cl.res[i].ok))bump("classify");
+  render();
+}
+function vQuick(){
+  if(!S.cl.qf)newQuick();
+  const q=S.cl.qf;
+  if(q.i>=q.qs.length){return `<div class="panel qf"><p class="eyebrow">Round finished</p><p class="q">${q.score} / ${q.qs.length}</p><p class="lede">${q.score===q.qs.length?"A perfect round.":"Every miss was logged as a weak spot so you can come back to it."}</p><div class="row-btns" style="margin-top:14px"><button class="btn primary" data-act="qf-new">New round</button><button class="btn" data-act="qf-new" data-f="tricky">Tricky accounts only</button></div></div>`;}
+  const it=q.qs[q.i], cs={owner:q.owner,names:{}}, nm=aName(cs,it.a);
+  const prompt=it.k==="inc"?`To increase ${nm}`:it.k==="dec"?`To decrease ${nm}`:`Normal balance of ${nm}`;
+  const T=TYPES[aT(it.a)], right=it.k==="dec"?OPP[T.normal]:T.normal;
+  const btn=v=>{let c="";if(q.answered){if(v===right)c="ok";else if(v===q.answered)c="bad";}return `<button class="${c}" data-act="qf-ans" data-v="${v}" ${q.answered?"disabled":""}>${v==="D"?"Debit":"Credit"}</button>`;};
+  let fb="";
+  if(q.answered){const ok=q.answered===right;
+    const why=`${nm} is ${T.a}, so its normal balance is a ${SIDE[T.normal]}.`+(it.k==="dec"?` To decrease it, use the other side: a ${SIDE[right]}.`:it.k==="inc"?` It increases on that side.`:"");
+    fb=`<div class="fb ${ok?"ok":"bad"}" style="margin-top:14px"><h3>${ok?"Right.":"Not quite. The answer is "+SIDE[right]+"."}</h3><p>${esc(why)}</p>${TIPS[it.a]?`<p class="rule">${esc(TIPS[it.a])}</p>`:""}<div class="row-btns" style="margin-top:10px"><button class="btn primary" data-act="qf-next">Next</button></div></div>`;}
+  return `<div class="panel qf"><div class="qf-meta"><span>Question ${q.i+1} of ${q.qs.length}</span><span>Score ${q.score}</span></div><div class="progress"><i style="width:${q.i/q.qs.length*100}%"></i></div><p class="q">${esc(prompt)}</p><div class="ans">${btn("D")}${btn("C")}</div>${fb}</div>`;
+}
+
+/* ================= case bar ================= */
+function caseBar(needFull){
+  const cs=S.ch.cs;
+  const opts=TEXTBOOK.map(c=>`<option value="${c.key}"${c.key===S.ch.key?" selected":""}${needFull&&c.journalOnly?" disabled":""}>${esc(c.title)} (${esc(c.src)})</option>`).join("");
+  const isP=/^P\d{4}$/.test(S.ch.key);
+  return `<div class="casebar"><label for="casePick">Transactions</label><select class="ctl" id="casePick" data-act-change="case">${opts}<option value="__new"${isP?" selected":""}>${isP?esc(cs.title)+" ("+esc(cs.src)+")":"Random practice set…"}</option></select><button class="btn small" data-act="case-new">New practice set</button><span class="src">${esc(cs.owner)} · ${MONTHS[cs.M]} ${cs.Y}</span></div>`;
+}
+
+/* ================= Lessons 2 & 3: analyze / journal ================= */
+function edRows(mode,i){const st=S.ch[mode];if(!st.rows[i])st.rows[i]=[{a:"",x:"",y:""},{a:"",x:"",y:""}];return st.rows[i];}
+function eqEffect(tx){let A=0,L=0,E=0;tx.lines.forEach(([a,s,v])=>{const t=aT(a),sg=s==="D"?1:-1;if(t==="A")A+=sg*v;else if(t==="L")L-=sg*v;else E-=sg*v;});return {A,L,E};}
+const sgn=n=>n>0?"+"+fmt(n):n<0?"−"+fmt(-n):"0";
+function vEntry(mode){
+  const cs=S.ch.cs, st=S.ch[mode], n=cs.txns.length, i=Math.min(st.i,n-1), tx=cs.txns[i];
+  const isAn=mode==="an";
+  const doneN=Object.keys(st.done).length;
+  const head=`<div class="page-head"><div><p class="eyebrow">${isAn?"Lesson 2 · Analyzing transactions":"Lesson 3 · Journal entries"}</p><h1>${isAn?"Analyze each transaction":"Record journal entries"}</h1><p class="lede">${isAn?"For each transaction, pick every account that changes and say whether it goes up or down. The accounting equation has to stay balanced.":"Record each transaction in the general journal. Debits first, credits indented below, and total debits must equal total credits."}</p></div></div>`;
+  const list=`<div class="panel"><p class="eyebrow">${esc(cs.title)}</p><div class="progress" aria-label="${doneN} of ${n} done"><i style="width:${doneN/n*100}%"></i></div><ol class="txlist">${cs.txns.map((t,k)=>{const d=st.done[k];const s=d==="rev"?'<span class="st rev" title="answer shown">•</span>':d?'<span class="st ok" title="correct">✓</span>':st.fb[k]&&!st.fb[k].ok?'<span class="st bad" title="needs fixing">!</span>':'<span class="st"></span>';return `<li><button data-act="tx-go" data-i="${k}" class="${k===i?"on":""}"><span class="d">${dshort(cs,t.d)}</span><span>${esc(t.text)}</span>${s}</button></li>`;}).join("")}</ol></div>`;
+  const rows=edRows(mode,i), fb=st.fb[i], ch=choices(cs), done=st.done[i];
+  const acctSel=(r,k)=>`<select id="ed-${mode}-${i}-${k}-a" data-ed="${mode}:${i}:${k}:a" aria-label="Account, line ${k+1}" ${done?"disabled":""}><option value="">Choose account…</option>${ch.map(a=>`<option value="${a}"${r.a===a?" selected":""}>${esc(aName(cs,a))}</option>`).join("")}</select>`;
+  const mark=k=>fb&&fb.marks&&fb.marks[k]?" "+fb.marks[k]:"";
+  let editor;
+  if(isAn){
+    editor=`<div class="editor ed-an"><div class="ed-head"><span>Account affected</span><span>Change</span><span></span></div>${rows.map((r,k)=>`<div class="ed-row${mark(k)}">${acctSel(r,k)}<select id="ed-${mode}-${i}-${k}-x" data-ed="${mode}:${i}:${k}:x" aria-label="Increase or decrease, line ${k+1}" ${done?"disabled":""}><option value="">↑ or ↓…</option><option value="inc"${r.x==="inc"?" selected":""}>↑ Increases</option><option value="dec"${r.x==="dec"?" selected":""}>↓ Decreases</option></select>${done?"<span></span>":`<button class="x" data-act="rm-line" data-k="${k}" aria-label="Remove line ${k+1}">×</button>`}</div>`).join("")}</div>`;
+  } else {
+    let sd=0,sc=0;rows.forEach(r=>{sd+=parse(r.x)||0;sc+=parse(r.y)||0;});
+    editor=`<div class="editor"><div class="ed-head"><span>Account titles</span><span>Debit</span><span>Credit</span><span></span></div>${rows.map((r,k)=>`<div class="ed-row${mark(k)}${parse(r.y)&&!parse(r.x)?" indent":""}">${acctSel(r,k)}<input id="ed-${mode}-${i}-${k}-x" data-ed="${mode}:${i}:${k}:x" inputmode="decimal" autocomplete="off" placeholder="Debit" aria-label="Debit, line ${k+1}" value="${esc(r.x)}" ${done?"disabled":""}><input id="ed-${mode}-${i}-${k}-y" data-ed="${mode}:${i}:${k}:y" inputmode="decimal" autocomplete="off" placeholder="Credit" aria-label="Credit, line ${k+1}" value="${esc(r.y)}" ${done?"disabled":""}>${done?"<span></span>":`<button class="x" data-act="rm-line" data-k="${k}" aria-label="Remove line ${k+1}">×</button>`}</div>`).join("")}<div class="ed-total" id="edTotal"><span>Totals</span><span class="${sd!==sc?"off":""}">${fmt(sd)}</span><span class="${sd!==sc?"off":""}">${fmt(sc)}</span><span></span></div></div>`;
+  }
+  let fbHtml="";
+  if(fb){
+    if(fb.ok){const e=eqEffect(tx);
+      fbHtml=`<div class="fb ok"><h3>${done==="rev"?"Here's the answer.":st.att[i]===1?"Correct on the first try.":"Correct."}</h3><p>${esc(WHY[tx.type]||"")}</p>${isAn?`<div class="eqn"><span>Assets ${sgn(e.A)}</span>=<span>Liabilities ${sgn(e.L)}</span>+<span>Equity ${sgn(e.E)}</span></div>`:""}${done==="rev"?`<ul>${tx.lines.map(([a,s,v])=>`<li>${esc(dirMsg(cs,a,s))} ${isAn?"":cap(SIDE[s])+" "+money(v)+"."}</li>`).join("")}</ul>`:""}</div>`;}
+    else fbHtml=`<div class="fb bad"><h3>${fb.issues.length===1?"One thing to fix":"Things to fix"}</h3><ul>${fb.issues.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${fb.concepts.length?`<p class="rule"><b>Rule:</b> ${esc(CONCEPTS[fb.concepts[0]].rule)}</p>`:""}</div>`;
+  }
+  const h=st.hint[i]||0;
+  let hintHtml="";
+  if(h&&!done){const names=tx.lines.map(l=>aName(cs,l[0])).sort();
+    hintHtml=`<div class="fb hint"><b>Hint:</b> ${h===1?`This transaction affects ${tx.lines.length} accounts.`:`The accounts are ${names.slice(0,-1).join(", ")} and ${names[names.length-1]}.${isAn?"":" Now decide which side each goes on."}`}</div>`;}
+  const btns=done?`<div class="row-btns">${i<n-1?`<button class="btn primary" data-act="tx-next">Next transaction →</button>`:""}${doneN===n&&!(!isAn&&S.ch.cs.journalOnly)?`<a class="btn ${i<n-1?"":"primary"}" href="#${isAn?"journal":"post"}">${isAn?"Go to Lesson 3: Journal →":"Go to Lesson 4: Posting →"}</a>`:""}${doneN===n&&!isAn&&S.ch.cs.journalOnly?`<button class="btn primary" data-act="case-new">Journal done. Try a full practice set →</button>`:""}<button class="btn" data-act="tx-redo">Try it again</button></div>`
+    :`<div class="row-btns"><button class="btn primary" data-act="ed-check">Check</button><button class="btn" data-act="add-line">+ Add line</button><button class="btn" data-act="hint" ${h>=2?"disabled":""}>${h?"Bigger hint":"Hint"}</button>${(st.att[i]||0)>=2?`<button class="btn" data-act="ed-reveal">Show answer</button>`:""}</div>`;
+  const card=`<section class="sheet txcard" aria-label="Current transaction"><div class="txhead"><span class="when">${MONTHS[cs.M]} ${tx.d}</span><span class="eyebrow">Transaction ${i+1} of ${n}</span></div><p class="text">${esc(tx.text)}</p>${editor}${btns}${hintHtml}${fbHtml}</section>`;
+  const below=isAn?tAccounts(cs,st):generalJournal(cs,st);
+  return head+caseBar(false)+`<div class="grid2">${list}<div class="stack">${card}${below}</div></div>`;
+}
+function checkEntry(mode){
+  const cs=S.ch.cs, st=S.ch[mode], i=st.i, tx=cs.txns[i], rows=edRows(mode,i), isAn=mode==="an";
+  st.att[i]=(st.att[i]||0)+1;
+  const correct={};tx.lines.forEach(([a,s,v])=>{correct[a]={s,v,dir:TYPES[aT(a)].normal===s?"inc":"dec"};});
+  const issues=[],marks={},concepts=[],seen={};let sd=0,sc=0;
+  rows.forEach((r,k)=>{
+    const d=parse(r.x),c=parse(r.y);
+    if(!isAn){sd+=d||0;sc+=c||0;}
+    if(!r.a){if(isAn?r.x:(d||c)){issues.push(`Line ${k+1} has an amount but no account.`);marks[k]="bad";}return;}
+    const N=aName(cs,r.a);
+    if(seen[r.a]!==undefined){issues.push(`${N} is on two lines. Use one line per account.`);marks[k]="bad";return;}
+    seen[r.a]=k;const cc=correct[r.a];
+    if(!cc){const [con,m]=trapFor(r.a,tx,cs);issues.push(m);concepts.push(con);marks[k]="bad";return;}
+    if(isAn){
+      if(!r.x){issues.push(`Choose whether ${N} increases or decreases.`);marks[k]="bad";return;}
+      if(r.x!==cc.dir){issues.push(dirMsg(cs,r.a,cc.s));concepts.push("direction");marks[k]="bad";return;}
+      marks[k]="ok";return;
+    }
+    if(d&&c){issues.push(`${N}: put the amount in one column only.`);marks[k]="bad";return;}
+    if(!d&&!c){issues.push(`${N}: enter an amount in the debit or credit column.`);marks[k]="bad";return;}
+    if((d||c)<0){issues.push(`${N}: amounts in a journal are always positive. The column shows the direction.`);marks[k]="bad";concepts.push("direction");return;}
+    const side=d?"D":"C",v=d||c;
+    if(side!==cc.s){issues.push(dirMsg(cs,r.a,cc.s));concepts.push("direction");marks[k]="bad";return;}
+    if(v!==cc.v){issues.push(`${N}: right side, wrong amount. ${amtHint(tx)}`);concepts.push("amount");marks[k]="bad";return;}
+    marks[k]="ok";
+  });
+  const missingIds=Object.keys(correct).filter(a=>seen[a]===undefined);
+  const trapped=concepts.filter(c=>c!=="wrongacct"&&c!=="direction"&&c!=="amount").length;
+  // a specific trap message already points to the right account, so don't also say "an account is missing"
+  if(trapped&&missingIds.length<=trapped&&st.att[i]<2)missingIds.length=0;
+  missingIds.forEach(a=>{{concepts.push("missing");
+    issues.push(st.att[i]>=2?`Missing ${aName(cs,a)}. ${dirMsg(cs,a,correct[a].s)}`:`An account is missing. ${missingHint(tx,a)}`);}});
+  if(!isAn&&sd!==sc&&(sd||sc)){issues.push(`Debits total ${money(sd)} but credits total ${money(sc)}. Every entry must balance.`);concepts.push("balance");}
+  const ok=!issues.length;
+  st.fb[i]={ok,issues,marks,concepts:[...new Set(concepts)]};
+  if(ok){st.done[i]=true;if(Object.keys(st.done).length===cs.txns.length)bump(mode==="an"?"analyze":"journal");}
+  else logMistakes(concepts);
+  render();
+}
+function revealEntry(mode){
+  const cs=S.ch.cs,st=S.ch[mode],i=st.i,tx=cs.txns[i];
+  st.rows[i]=tx.lines.map(([a,s,v])=>mode==="an"?{a,x:TYPES[aT(a)].normal===s?"inc":"dec",y:""}:{a,x:s==="D"?String(v):"",y:s==="C"?String(v):""});
+  st.done[i]="rev";st.fb[i]={ok:true,issues:[],marks:Object.fromEntries(tx.lines.map((_,k)=>[k,"ok"])),concepts:[]};
+  if(Object.keys(st.done).length===cs.txns.length)bump(mode==="an"?"analyze":"journal");
+  render();
+}
+function tAccounts(cs,st){
+  const doneIdx=cs.txns.map((_,k)=>k).filter(k=>st.done[k]);
+  if(!doneIdx.length)return `<section class="panel"><h2 style="font-size:19px">T-accounts</h2><p class="lede" style="margin-top:4px">Each transaction you get right is posted here, so you can watch the balances build up.</p></section>`;
+  const acc={};doneIdx.forEach(k=>cs.txns[k].lines.forEach(([a,s,v])=>{(acc[a]=acc[a]||{D:[],C:[]})[s].push([cs.txns[k].d,v]);}));
+  const ids=Object.keys(acc).sort((a,b)=>aNo(cs,a)-aNo(cs,b));
+  const cards=ids.map(a=>{const D=acc[a].D,C=acc[a].C,sd=D.reduce((x,y)=>x+y[1],0),sc=C.reduce((x,y)=>x+y[1],0),bal=sd-sc;
+    const ln=l=>l.map(([d,v])=>`<div class="tline"><small>${d}</small><span>${fmt(v)}</span></div>`).join("");
+    return `<div class="tacct"><h4>${esc(aName(cs,a))}</h4><div class="tbody"><div>${ln(D)}</div><div>${ln(C)}</div></div><div class="tbal"><div>${bal>=0?`<small>Bal.</small><span>${fmt(bal)}</span>`:""}</div><div>${bal<0?`<small>Bal.</small><span>${fmt(-bal)}</span>`:""}</div></div></div>`;}).join("");
+  let proof="";
+  if(doneIdx.length===cs.txns.length){
+    let A=0,L=0,E=0;doneIdx.forEach(k=>{const e=eqEffect(cs.txns[k]);A+=e.A;L+=e.L;E+=e.E;});
+    proof=`<div class="fb ok" style="margin-top:14px"><h3>The accounting equation balances.</h3><div class="eqn"><span>Assets ${money(A)}</span>=<span>Liabilities ${money(L)}</span>+<span>Owner's equity ${money(E)}</span></div><p class="rule">Owner's equity here is capital plus revenue, minus expenses and withdrawals.</p></div>`;
+  }
+  return `<section class="panel"><h2 style="font-size:19px;margin-bottom:10px">T-accounts</h2><div class="tgrid">${cards}</div>${proof}</section>`;
+}
+function journalRows(cs,idxs,prInputs,po){
+  return idxs.map(k=>{const t=cs.txns[k];
+    const lines=[...t.lines.filter(l=>l[1]==="D"),...t.lines.filter(l=>l[1]==="C")];
+    return lines.map(([a,s,v],j)=>{const key=k+"-"+t.lines.findIndex(l=>l[0]===a);
+      const pr=prInputs?`<input id="pr-${key}" data-pr="${key}" aria-label="PR for ${esc(aName(cs,a))}" value="${esc(po.pr[key]||"")}" class="${po.res?(po.res.pr[key]?"ok":"bad"):""}">`:"";
+      return `<tr><td class="date">${j===0?`${dshort(cs,t.d)}`:""}</td><td class="${s==="C"?"ind":""}">${esc(aName(cs,a))}</td>${prInputs?`<td class="c-pr">${pr}</td>`:""}<td class="n">${s==="D"?fmt(v):""}</td><td class="n">${s==="C"?fmt(v):""}</td></tr>`;}).join("")+
+      `<tr><td></td><td class="exp" colspan="${prInputs?2:1}">${esc(t.text)}</td><td></td><td></td></tr>`;}).join("");
+}
+function generalJournal(cs,st){
+  const idx=cs.txns.map((_,k)=>k).filter(k=>st.done[k]);
+  if(!idx.length)return `<section class="panel"><h2 style="font-size:19px">General journal</h2><p class="lede" style="margin-top:4px">Entries you get right are written into the journal here in textbook format.</p></section>`;
+  return `<section class="sheet"><div class="heading"><div class="biz">General Journal</div><div class="title">Page G1</div></div><div class="scroll"><table class="jtable"><thead><tr><th>Date</th><th>Account titles and explanation</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${journalRows(cs,idx,false)}</tbody></table></div></section>`;
+}
+
+/* ================= Lesson 4: posting ================= */
+function ledgerRows(cs){
+  const out={};caseAccts(cs).forEach(a=>out[a]=[]);
+  const run={};
+  cs.txns.forEach((t,k)=>t.lines.forEach(([a,s,v],j)=>{const nrm=TYPES[aT(a)].normal;run[a]=(run[a]||0)+(s===nrm?v:-v);out[a].push({k,j,d:t.d,s,v,bal:run[a]});}));
+  return out;
+}
+function journalOnlyNote(){return `<div class="notice"><b>${esc(S.ch.cs.title)} is a journal-only set.</b> It starts partway through the month with balances the problem doesn't give, so it can't be posted or put on a trial balance. Pick another set above.</div>`;}
+function vPost(){
+  const cs=S.ch.cs, po=S.ch.po;
+  const head=`<div class="page-head"><div><p class="eyebrow">Lesson 4 · Posting to the ledger</p><h1>Post to the ledger</h1><p class="lede">Copy every journal line into its ledger account: same date, same column, then the new balance. Write the account number in the journal's PR column so you can see what's been posted.</p></div></div>`;
+  if(cs.journalOnly)return head+caseBar(true)+journalOnlyNote();
+  const LR=ledgerRows(cs), res=po.res;
+  const ledgers=caseAccts(cs).map(a=>{
+    const rows=LR[a].map((r,ri)=>{const key=a+"|"+ri, vals=po.lg[key]||{}, m=res?res.lg[key]||{}:{};
+      const inp=(f,lbl)=>`<input id="lg-${key}-${f}" data-lg="${key}|${f}" inputmode="decimal" autocomplete="off" aria-label="${lbl}, ${esc(aName(cs,a))}, ${dshort(cs,r.d)}" value="${esc(vals[f]||"")}" class="${res?(m[f]?"ok":"bad"):""}">`;
+      return `<tr><td class="date">${dshort(cs,r.d)}</td><td></td><td>G1</td><td class="n">${inp("d","Debit")}</td><td class="n">${inp("c","Credit")}</td><td class="n">${inp("b","Balance")}</td></tr>`;}).join("");
+    const iss=res&&res.issues[a];
+    return `<div class="ledger${res&&!iss?" okall":""}"><div class="ledger-h"><span>${esc(aName(cs,a))}</span><span>Acct. No. ${aNo(cs,a)}</span></div><div class="scroll"><table class="jtable"><thead><tr><th>Date</th><th>Explanation</th><th>PR</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr></thead><tbody>${rows}</tbody></table></div>${iss?`<div class="issues"><ul>${iss.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}</div>`;}).join("");
+  let summary="";
+  if(res){summary=res.total===res.score?`<div class="fb ok"><h3>Every line is posted correctly.</h3><p>Next, list the final balances on a trial balance.</p><div class="row-btns" style="margin-top:8px"><a class="btn primary" href="#trial">Go to Lesson 5: Trial balance →</a></div></div>`:`<div class="fb bad"><h3>${res.score} of ${res.total} correct.</h3><p>The notes under each ledger account explain what to fix.</p>${res.prIssues.length?`<ul>${res.prIssues.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`;}
+  const chart=`<p class="src" style="color:var(--muted);font-size:14px">Chart of accounts: ${caseAccts(cs).map(a=>`${esc(aName(cs,a))} ${aNo(cs,a)}`).join(" · ")}</p>`;
+  const btns=`<div class="row-btns"><button class="btn primary" data-act="po-check">Check my posting</button><button class="btn" data-act="po-reveal">Show answers</button><button class="btn" data-act="po-clear">Clear</button></div>`;
+  return head+caseBar(true)+`<div class="stack">${btns}${summary}<section class="sheet"><div class="heading"><div class="biz">${esc(cs.title)}</div><div class="title">General Journal</div></div>${chart}<div class="scroll" style="margin-top:8px"><table class="jtable"><thead><tr><th>Date</th><th>Account titles and explanation</th><th>PR</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${journalRows(cs,cs.txns.map((_,k)=>k),true,po)}</tbody></table></div></section><h2 style="font-size:21px;margin-top:6px">General ledger</h2><div class="ledgers">${ledgers}</div>${btns}</div>`;
+}
+function checkPost(){
+  const cs=S.ch.cs,po=S.ch.po,LR=ledgerRows(cs);let score=0,total=0;const res={pr:{},lg:{},issues:{},prIssues:[]};const concepts=[];
+  cs.txns.forEach((t,k)=>t.lines.forEach(([a],j)=>{const key=k+"-"+j;total++;const ok=String(po.pr[key]||"").trim()===String(aNo(cs,a));res.pr[key]=ok;if(ok)score++;else{concepts.push("pr");if(res.prIssues.length<3)res.prIssues.push(`PR for ${aName(cs,a)} on ${dshort(cs,t.d)}: write the account number you posted to (${aNo(cs,a)}).`);}}));
+  Object.keys(LR).forEach(a=>{const T=TYPES[aT(a)];let prev=0;LR[a].forEach((r,ri)=>{
+    const key=a+"|"+ri,vals=po.lg[key]||{},d=parse(vals.d),c=parse(vals.c),b=parse(vals.b);const m={};total+=2;
+    const want=r.s==="D"?[r.v,null]:[null,r.v];
+    const colOk=(want[0]===null?!d:d===want[0])&&(want[1]===null?!c:c===want[1]);
+    m.d=m.c=colOk;if(colOk)score++;
+    const msgs=(res.issues[a]=res.issues[a]||[]);
+    if(!colOk){concepts.push("posting");
+      if(!d&&!c)msgs.push(`${dshort(cs,r.d)}: post the ${money(r.v)} ${SIDE[r.s]} from the journal.`);
+      else if((r.s==="D"&&c)||(r.s==="C"&&d))msgs.push(`${dshort(cs,r.d)}: the journal ${r.s==="D"?"debits":"credits"} ${aName(cs,a)}, so post it in the ${cap(SIDE[r.s])} column.`);
+      else msgs.push(`${dshort(cs,r.d)}: the amount should be ${money(r.v)}, copied straight from the journal.`);}
+    m.b=b===r.bal;if(m.b)score++;
+    else{concepts.push("running");const inc=r.s===T.normal;
+      msgs.push(`${dshort(cs,r.d)} balance: ${fmt(prev)} ${inc?"+":"−"} ${fmt(r.v)} = ${fmt(r.bal)}. A ${SIDE[r.s]} ${inc?"increases":"decreases"} ${T.pl}.`);}
+    prev=r.bal;res.lg[key]=m;});
+    if(!res.issues[a].length)delete res.issues[a];});
+  res.score=score;res.total=total;po.res=res;po.checked=true;
+  logMistakes(concepts);if(score===total)bump("post");render();
+}
+function revealPost(){
+  const cs=S.ch.cs,po=S.ch.po,LR=ledgerRows(cs);
+  cs.txns.forEach((t,k)=>t.lines.forEach(([a],j)=>{po.pr[k+"-"+j]=String(aNo(cs,a));}));
+  Object.keys(LR).forEach(a=>LR[a].forEach((r,ri)=>{po.lg[a+"|"+ri]={d:r.s==="D"?fmt(r.v):"",c:r.s==="C"?fmt(r.v):"",b:fmt(r.bal)};}));
+  checkPost();
+}
+
+/* ================= Lesson 5: trial balance ================= */
+function vTrial(){
+  const cs=S.ch.cs,tb=S.ch.tb;
+  const head=`<div class="page-head"><div><p class="eyebrow">Lesson 5 · Trial balance</p><h1>Prepare the trial balance</h1><p class="lede">List every ledger balance in account-number order, on its normal side. If total debits equal total credits, the ledger is in balance.</p></div></div>`;
+  if(cs.journalOnly)return head+caseBar(true)+journalOnlyNote();
+  const B=balances(cs), ids=caseAccts(cs), res=tb.res, last=lastDay(cs), MN=MONTHS[cs.M];
+  const dates=[`${MN} ${last}, ${cs.Y}`,`For the Month Ended ${MN} ${last}, ${cs.Y}`,`For the Year Ended ${MN} ${last}, ${cs.Y}`];
+  const ref=`<aside class="panel tb-ref"><p class="eyebrow">From Lesson 4</p><h2 style="font-size:18px;margin:2px 0 8px">Ledger balances</h2><table><tbody>${ids.map(a=>`<tr><td>${aNo(cs,a)}</td><td>${esc(aName(cs,a))}</td><td>${fmt(B[a])}</td></tr>`).join("")}</tbody></table><p style="font-size:13.5px;color:var(--muted);margin-top:8px">A ledger balance doesn't say which side it's on. You decide that from the account type.</p></aside>`;
+  const inp=(key,lbl)=>`<input id="tb-${key}" data-tb="${key}" inputmode="decimal" autocomplete="off" aria-label="${esc(lbl)}" value="${esc(tb.v[key]||"")}" class="${res?(res.m[key]?"ok":"bad"):""}">`;
+  const rows=ids.map(a=>`<tr><td>${aNo(cs,a)}</td><td>${esc(aName(cs,a))}</td><td class="n">${inp(a+"|D",aName(cs,a)+" debit")}</td><td class="n">${inp(a+"|C",aName(cs,a)+" credit")}</td></tr>`).join("");
+  let summary="";
+  if(res){summary=res.ok?`<div class="fb ok"><h3>Your trial balance is correct: debits ${money(res.tot)} = credits ${money(res.tot)}.</h3><p class="rule">A trial balance can balance and still hide errors, like posting to the wrong account or leaving out a whole entry. That's why the earlier lessons matter.</p><div class="row-btns" style="margin-top:8px"><button class="btn primary" data-act="tb-to-sb">Build the statements from this trial balance →</button></div></div>`
+    :`<div class="fb bad"><h3>Things to fix</h3><ul>${res.issues.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;}
+  const sheet=`<section class="sheet"><div class="heading"><div class="biz">${esc(cs.title)}</div><div class="title">Trial Balance</div><select id="tbDate" data-tbdate="1" aria-label="Date line" class="${res?(res.date?"ok":"bad"):""}"><option value="">Choose the date line…</option>${dates.map(d=>`<option${tb.date===d?" selected":""}>${esc(d)}</option>`).join("")}</select></div><div class="scroll"><table class="jtable"><thead><tr><th>Acct. No.</th><th>Account title</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${rows}<tr><td></td><td><b>Totals</b></td><td class="n">${inp("TD","Total debits")}</td><td class="n">${inp("TC","Total credits")}</td></tr></tbody></table></div></section>`;
+  const btns=`<div class="row-btns"><button class="btn primary" data-act="tb-check">Check my trial balance</button><button class="btn" data-act="tb-reveal">Show answers</button></div>`;
+  return head+caseBar(true)+`<div class="grid2">${ref}<div class="stack">${btns}${summary}${sheet}</div></div>`;
+}
+function checkTrial(){
+  const cs=S.ch.cs,tb=S.ch.tb,B=balances(cs),ids=caseAccts(cs);const m={},issues=[],concepts=[];let tot=0;
+  ids.forEach(a=>{const T=TYPES[aT(a)],side=T.normal,d=parse(tb.v[a+"|D"]),c=parse(tb.v[a+"|C"]),N=aName(cs,a);tot+=side==="D"?B[a]:0;
+    const got=side==="D"?d:c, other=side==="D"?c:d;
+    const ok=B[a]===0?(!got&&!other):(got===B[a]&&!other);m[a+"|D"]=m[a+"|C"]=ok;
+    if(ok)return;
+    if(B[a]===0){issues.push(`${N} has a zero balance, so leave both columns blank (or 0).`);concepts.push("totals");}
+    else if(!d&&!c){issues.push(`${N} is missing. Its ledger balance is ${money(B[a])}.`);concepts.push("tbside");}
+    else if(other&&!got){issues.push(`${N} goes in the ${cap(SIDE[side])} column. ${cap(T.pl)} have a ${SIDE[side]} normal balance.`+(aT(a)==="W"?" Withdrawals reduce equity, so they sit opposite to Capital.":""));concepts.push("tbside");}
+    else {issues.push(`${N}: check the amount against the ledger balance.`);concepts.push("totals");}
+  });
+  const TD=parse(tb.v.TD),TC=parse(tb.v.TC);m.TD=TD===tot;m.TC=TC===tot;
+  if(!m.TD||!m.TC){issues.push(`Totals: add each column. Both columns should come to the same figure.`);concepts.push("totals");}
+  const want=`${MONTHS[cs.M]} ${lastDay(cs)}, ${cs.Y}`;const dOk=tb.date===want;
+  if(!dOk){issues.push(tb.date?`Date line: a trial balance is a snapshot of one day, so it's dated "${want}", not a period.`:"Choose the date line.");concepts.push("dates");}
+  tb.res={m,issues,ok:!issues.length,tot,date:dOk};logMistakes(concepts);if(!issues.length)bump("trial");render();
+}
+function revealTrial(){
+  const cs=S.ch.cs,tb=S.ch.tb,B=balances(cs);let tot=0;
+  caseAccts(cs).forEach(a=>{const sd=TYPES[aT(a)].normal;tb.v[a+"|D"]=sd==="D"?fmt(B[a]):"";tb.v[a+"|C"]=sd==="C"?fmt(B[a]):"";if(sd==="D")tot+=B[a];});
+  tb.v.TD=tb.v.TC=fmt(tot);tb.date=`${MONTHS[cs.M]} ${lastDay(cs)}, ${cs.Y}`;checkTrial();
+}
+
+/* ================= weak spots ================= */
+function vMistakes(){
+  const list=Object.entries(MK).sort((a,b)=>b[1]-a[1]);
+  const head=`<div class="page-head"><div><p class="eyebrow">Learn from your mistakes</p><h1>Weak spots</h1><p class="lede">Each time you check your work, the mistakes are sorted by the concept behind them. Practise the top ones until they stop showing up.</p></div>${list.length?`<button class="btn ${S.mkArm?"warn":""}" data-act="mk-reset">${S.mkArm?"Click again to clear the log":"Clear log"}</button>`:""}</div>`;
+  if(!list.length)return head+`<div class="panel"><p>No mistakes logged yet. Work through a lesson and check your answers; anything you miss shows up here with the rule behind it.</p><div class="row-btns" style="margin-top:12px"><a class="btn primary" href="#classify">Start Lesson 1</a><a class="btn" href="#statements">Open Statement Builder</a></div></div>`;
+  return head+`<div class="mk">${list.map(([c,n])=>{const C=CONCEPTS[c];const lesson=C.go==="statements"?"Statement Builder":C.go.startsWith("adj-")?"Chapter 3":"Lesson "+(CH2.findIndex(x=>x[0]===C.go)+1);
+    return `<div class="mk-item"><div class="mk-n">${n}<small>missed</small></div><div><h3>${esc(C.t)}</h3><p>${esc(C.rule)}</p></div><div class="row-btns"><button class="btn primary small" data-act="mk-practice" data-c="${c}">Practise (${esc(lesson)})</button></div></div>`;}).join("")}</div>`;
+}
+function go(v){if(location.hash==="#"+v)route();else location.hash="#"+v;}
+function practise(c){
+  const C=CONCEPTS[c];
+  if(C.go.startsWith("adj-")){S.adj.type=null;go(C.go);return;}
+  if(C.go==="classify"){S.cl.mode=C.quick?"quick":"table";if(C.quick)newQuick("tricky");else newClassify(true);go("classify");return;}
+  if(C.types&&C.types.length){loadCase(newPracticeCode(),C.types);go("journal");return;}
+  go(C.go);
+}
+
+/* ================= rules drawer ================= */
+function renderRules(){
+  const rows=["A","L","C","W","R","E"].map(t=>{const T=TYPES[t];return `<tr><td>${T.n}</td><td class="${T.normal==="D"?"dr":"cr"}">${cap(SIDE[T.normal])}</td><td class="${T.normal==="D"?"dr":"cr"}">${cap(SIDE[T.normal])}</td><td class="${T.normal==="D"?"cr":"dr"}">${cap(SIDE[OPP[T.normal]])}</td><td>${STMTS[T.stmt].replace("Statement of Changes in Equity","Changes in Equity")}</td></tr>`;}).join("");
+  $("rules").innerHTML=`<div class="drawer-top"><h2>Debit &amp; credit rules</h2><button class="btn small" data-act="rules">Close</button></div>
+  <h3>The table</h3><table><thead><tr><th>Account</th><th>Normal</th><th>Increase</th><th>Decrease</th><th>Statement</th></tr></thead><tbody>${rows}</tbody></table>
+  <h3>The two rules behind it</h3><ul><li>Debit means left, credit means right. Every entry has equal debits and credits.</li><li>An account increases on its normal-balance side. Withdrawals and expenses reduce equity, so they work opposite to Capital.</li></ul>
+  <h3>The accounting cycle so far</h3><ol><li>Analyze the transaction</li><li>Journalize it in the general journal</li><li>Post to the ledger</li><li>Prepare a trial balance</li><li>Adjust the accounts at period-end</li><li>Prepare the financial statements</li></ol>
+  <h3>Adjusting entries (Chapter 3)</h3><ul><li><b>Prepaid expense:</b> Dr Expense / Cr Prepaid asset (the part used).</li><li><b>Depreciation:</b> Dr Depreciation Expense / Cr Accumulated Depreciation.</li><li><b>Unearned revenue:</b> Dr Unearned Revenue / Cr Revenue (the part earned).</li><li><b>Accrued revenue:</b> Dr Receivable / Cr Revenue.</li><li><b>Accrued expense:</b> Dr Expense / Cr Payable.</li><li>An adjusting entry never touches Cash.</li></ul>
+  <h3>Common traps</h3><ul>${["unearned","prepaid","supplies","withdrawals","collect","paying","onaccount","investment"].map(c=>`<li><b>${esc(CONCEPTS[c].t)}.</b> ${esc(CONCEPTS[c].rule)}</li>`).join("")}</ul>`;
+}
+function toggleRules(force){const open=force!=null?force:$("rules").hidden;if(open)renderRules();$("rules").hidden=!open;$("scrim").hidden=!open;}
+
+/* ================= Statement Builder ================= */
+const SB_COMMON=["Wages Expense","Rent Expense","Advertising Expense","Utilities Expense","Telephone Expense","Insurance Expense","Supplies Expense","Bank Charges Expense","Miscellaneous Expense"];
+const SB_BIZ=[
+ {name:"Lakeshore Lawn Care",owner:["Priya","Shah"],revs:["Fees Earned"],assets:[["Lawn Equipment",3000,12000],["Truck",18000,38000]],exps:["Fuel Expense","Equipment Repairs Expense"]},
+ {name:"Bronte Harbour Boat Tours",owner:["Marcus","Leblanc"],revs:["Tour Revenue","Charter Revenue"],assets:[["Boat",25000,60000],["Dock Equipment",2000,8000]],exps:["Fuel Expense","Dock Rental Expense"]},
+ {name:"Oakville Tutoring Co.",owner:["Mei","Chen"],revs:["Tutoring Revenue","Workshop Revenue"],assets:[["Computer Equipment",2500,9000],["Office Furniture",1500,6000]],exps:["Rent Expense","Internet Expense"]},
+ {name:"Northern Lights Photography",owner:["Jordan","Okafor"],revs:["Photography Fees","Editing Fees"],assets:[["Camera Equipment",4000,15000],["Lighting Equipment",1500,6000]],exps:["Studio Rent Expense","Software Expense"]},
+ {name:"Glen Abbey Golf Lessons",owner:["Sam","Whitfield"],revs:["Lesson Revenue"],assets:[["Golf Equipment",2000,7000],["Golf Cart",5000,12000]],exps:["Course Rental Expense","Advertising Expense"]},
+ {name:"Paws & Claws Dog Walking",owner:["Alex","Moreau"],revs:["Walking Fees","Grooming Fees"],assets:[["Grooming Equipment",1500,6000],["Van",15000,32000]],exps:["Fuel Expense","Pet Treats Expense"]},
+ {name:"Sixteen Mile Canoe Rentals",owner:["Tara","Singh"],revs:["Rental Revenue"],assets:[["Canoes",6000,18000],["Trailer",2500,8000]],exps:["Repairs Expense","Wages Expense"]},
+ {name:"Trafalgar Tech Repair",owner:["Daniel","Kim"],revs:["Repair Revenue","Consulting Fees"],assets:[["Tools and Equipment",2000,8000],["Computer Equipment",2500,9000]],exps:["Rent Expense","Parts Expense"]},
+ {name:"Maple Leaf Event Planning",owner:["Olivia","Tremblay"],revs:["Planning Fees"],assets:[["Office Equipment",2000,8000],["Décor Equipment",3000,10000]],exps:["Rent Expense","Delivery Expense"]},
+ {name:"Kerr Street Fitness Coaching",owner:["Nadia","Haddad"],revs:["Coaching Fees","Class Revenue"],assets:[["Fitness Equipment",4000,15000],["Sound System",800,3000]],exps:["Studio Rent Expense","Music Licensing Expense"]}
+];
+const ZONES={
+ "is-rev":{st:"is",where:"the Revenue section of the income statement",col:2},
+ "is-exp":{st:"is",where:"the Expenses section of the income statement",col:2},
+ "soe-beg":{st:"soe",where:"the beginning capital line of the statement of changes in equity",col:3},
+ "soe-inv":{st:"soe",where:"the investments line of the statement of changes in equity",col:2},
+ "soe-wd":{st:"soe",where:"the withdrawals line of the statement of changes in equity",col:2},
+ "bs-ca":{st:"bs",where:"the Current Assets section of the balance sheet",col:2},
+ "bs-lta":{st:"bs",where:"the Long-Term Assets section of the balance sheet",col:2},
+ "bs-cl":{st:"bs",where:"the Current Liabilities section of the balance sheet",col:2},
+ "bs-ltl":{st:"bs",where:"the Long-Term Liabilities section of the balance sheet",col:2}
+};
+const ST_NAME={is:"income statement",soe:"statement of changes in equity",bs:"balance sheet"};
+function sbGenerate(code){
+  const level=code[0],seed=parseInt(code.slice(1),10),ch=level==="C";
+  const rng=mulberry32(seed*7919+(ch?104729:0));
+  const ri=(a,b,s)=>a+s*Math.floor(rng()*(Math.floor((b-a)/s)+1));
+  const pick=arr=>arr[Math.floor(rng()*arr.length)];
+  const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const m=Math.floor(rng()*12),M=MONTHS[m],Y=2026,last=new Date(Y,m+1,0).getDate();
+  const biz=pick(SB_BIZ);const ownerShort=biz.owner[0][0]+". "+biz.owner[1];
+  const cards=[];let id=0;const add=(num,name,amt,cat,zone,side,sub)=>{cards.push({id:"c"+(id++),num,name,amt,cat,zone,side,sub:sub||""});};
+  add(101,"Cash",ri(2000,15000,50),"asset","bs-ca","Dr");
+  if(rng()<0.85||ch)add(106,"Accounts Receivable",ri(500,6000,50),"asset","bs-ca","Dr");
+  add(126,"Supplies",ri(200,1500,25),"supplies","bs-ca","Dr");
+  if(ch&&rng()<0.75)add(128,"Prepaid Insurance",ri(300,1800,25),"prepaid","bs-ca","Dr");
+  biz.assets.forEach((a,i)=>add(150+i*10,a[0],ri(a[1],a[2],100),"ltasset","bs-lta","Dr"));
+  add(201,"Accounts Payable",ri(400,5000,25),"liab","bs-cl","Cr");
+  if(ch&&rng()<0.5)add(210,"Wages Payable",ri(200,1200,25),"liab","bs-cl","Cr");
+  if(ch&&rng()<0.75)add(233,"Unearned Revenue",ri(300,2000,25),"unearned","bs-cl","Cr");
+  add(250,"Bank Loan, due "+(2026+ri(3,7,1)),ri(4000,20000,500),"ltliab","bs-ltl","Cr");
+  let revNames=biz.revs.slice();if(revNames.length>1&&!ch&&rng()<0.5)revNames=[revNames[0]];
+  let totRev=0;revNames.forEach((r,i)=>{const v=i===0?ri(4000,15000,50):ri(800,3000,50);totRev+=v;add(401+i,r,v,"revenue","is-rev","Cr");});
+  const hasRent=biz.exps.some(e=>e.includes("Rent"));
+  const pool=shuffle(SB_COMMON.filter(c=>!biz.exps.includes(c)&&!(c==="Rent Expense"&&hasRent)));
+  const want=ch?ri(6,7,1):ri(4,5,1);let expNames=biz.exps.slice();expNames.push("Interest Expense");
+  while(expNames.length<want)expNames.push(pool.shift());
+  const loss=ch&&rng()<0.45;const ratio=loss?(1.05+rng()*0.25):(ch?0.5+rng()*0.35:0.45+rng()*0.35);
+  const target=Math.round(totRev*ratio/10)*10;
+  const w=expNames.map(n=>(rng()+0.3)*(/Wages|Rent/.test(n)?2.5:1)*(/Interest|Bank Charges|Misc/.test(n)?0.35:1));
+  const ws=w.reduce((a,b)=>a+b,0);let amts=w.map(x=>Math.max(50,Math.round(target*x/ws/10)*10));
+  const diff=target-amts.reduce((a,b)=>a+b,0);const big=amts.indexOf(Math.max(...amts));amts[big]+=diff;
+  expNames.forEach((n,i)=>add(501+i,n,amts[i],"expense","is-exp","Dr"));
+  const wd=ri(500,3000,50);const inv=ch&&rng()<0.6?ri(1000,5000,500):0;
+  const sum=z=>cards.filter(c=>c.zone===z).reduce((a,c)=>a+c.amt,0);
+  let A=sum("bs-ca")+sum("bs-lta"),L=sum("bs-cl")+sum("bs-ltl"),R=sum("is-rev"),E=sum("is-exp"),NI=R-E;
+  let beg=(A-L)-NI-inv+wd;
+  if(beg<2000){const bump=2000-beg+ri(0,5000,50);cards[0].amt+=bump;A+=bump;beg+=bump;}
+  const CA=sum("bs-ca"),LTA=sum("bs-lta"),CL=sum("bs-cl"),LTL=sum("bs-ltl");
+  add(301,ownerShort+", Capital, "+M+" 1",beg,"capital","soe-beg","Cr");
+  add(302,ownerShort+", Withdrawals",wd,"withdrawals","soe-wd","Dr");
+  if(inv)add(303,"Additional investment, "+M+" "+ri(5,25,1),inv,"investment","soe-inv","Cr","recorded in the Capital account");
+  const end=beg+NI+inv-wd;
+  return {code,src:(ch?"Challenge":"Standard")+" scenario "+code,title:biz.name,ownerShort,M,Y,last,cards,order:shuffle(cards.map(c=>c.id)),begZero:false,
+    ans:{R,E,NI,inv,wd,beg,chg:NI+inv-wd,end,A,L,LOE:L+end,CA,LTA,CL,LTL},
+    dates:["For the Month Ended "+M+" "+last+", "+Y,"As at "+M+" "+last+", "+Y,"For the Year Ended "+M+" "+last+", "+Y]};
+}
+function sbFromCase(cs){
+  const B=balances(cs),cards=[];let id=0;
+  caseAccts(cs).forEach(a=>{const t=aT(a),cur=CAT[a][3];let zone,cat;
+    if(t==="A"){zone=cur?"bs-ca":"bs-lta";cat=a.startsWith("prep")?"prepaid":(a==="supplies"||a==="offSupplies")?"supplies":cur?"asset":"ltasset";}
+    else if(t==="L"){zone=cur?"bs-cl":"bs-ltl";cat=a==="unearned"?"unearned":cur?"liab":"ltliab";}
+    else if(t==="C"){zone="soe-inv";cat="capital";}
+    else if(t==="W"){zone="soe-wd";cat="withdrawals";}
+    else if(t==="R"){zone="is-rev";cat="revenue";}
+    else {zone="is-exp";cat="expense";}
+    cards.push({id:"c"+(id++),num:aNo(cs,a),name:aName(cs,a),amt:B[a],cat,zone,side:TYPES[t].normal==="D"?"Dr":"Cr",sub:""});});
+  const sum=z=>cards.filter(c=>c.zone===z).reduce((x,c)=>x+c.amt,0);
+  const R=sum("is-rev"),E=sum("is-exp"),NI=R-E,inv=sum("soe-inv"),wd=sum("soe-wd"),CA=sum("bs-ca"),LTA=sum("bs-lta"),CL=sum("bs-cl"),LTL=sum("bs-ltl");
+  const end=inv+NI-wd,M=MONTHS[cs.M],last=lastDay(cs);
+  const order=cards.map(c=>c.id).sort(()=>Math.random()-.5);
+  return {code:"",src:"From your Chapter 2 trial balance",title:cs.title,ownerShort:cs.owner,M,Y:cs.Y,last,cards,order,begZero:true,
+    ans:{R,E,NI,inv,wd,beg:0,chg:NI+inv-wd,end,A:CA+LTA,L:CL+LTL,LOE:CL+LTL+end,CA,LTA,CL,LTL},
+    dates:["For the Month Ended "+M+" "+last+", "+cs.Y,"As at "+M+" "+last+", "+cs.Y,"For the Year Ended "+M+" "+last+", "+cs.Y]};
+}
+const SB=S.sb;
+const cardById=id=>SB.scn.cards.find(c=>c.id===id);
+function sbLoad(scn){Object.assign(SB,{scn,placed:{},selected:null,checked:false,marks:{},tab:"is",res:null,vals:{}});}
+function vStatements(){
+  if(!SB.scn)sbLoad(sbGenerate("S"+(1000+Math.floor(Math.random()*9000))));
+  const s=SB.scn, capEnd=s.ownerShort+", Capital, "+s.M+" "+s.last, begLbl=s.ownerShort+", Capital, "+s.M+" 1";
+  const canCase=S.ch&&!S.ch.cs.journalOnly;
+  const head=`<div class="page-head"><div><p class="eyebrow">Section 1 · ${esc(s.src)}</p><h1>Statement Builder</h1><p class="lede">Move each account into the right statement, then fill in the totals. Profit (net income) carries into the statement of changes in equity, and ending capital carries into the balance sheet.</p></div>
+  <div class="row-btns"><select class="ctl" id="sbLevel" aria-label="Difficulty"><option value="S"${s.code[0]==="S"?" selected":""}>Standard</option><option value="C"${s.code[0]==="C"?" selected":""}>Challenge</option></select><button class="btn" data-act="sb-new">New business</button><label class="row-btns" style="gap:6px;color:var(--muted)">Code <input class="ctl" id="sbCode" style="width:6.5em;text-transform:uppercase" maxlength="5" value="${esc(s.code)}" aria-label="Scenario code"></label><button class="btn" data-act="sb-load">Load</button>${canCase?`<button class="btn" data-act="sb-case" title="Use the Chapter 2 transactions">Use Chapter 2 set</button>`:""}<button class="btn" data-act="sb-reset">Start over</button><button class="btn ${SB.revealArm?"warn":""}" data-act="sb-reveal">${SB.revealArm?"Click again to show answers":"Show answers"}</button><button class="btn primary" data-act="sb-check">Check my work</button></div></div>`;
+  const zone=(id,label)=>`<div class="zone" data-zone="${id}" tabindex="0" aria-label="${esc(label)}"><div class="items"></div><div class="drop"></div></div>`;
+  const mny=(id,label,cls)=>`<input class="money${cls?" "+cls:""}" id="${id}" data-sbv="${id}" inputmode="decimal" autocomplete="off" aria-label="${esc(label)}" value="${esc(SB.vals[id]||"")}">`;
+  const sel=(id,label,opts)=>`<select class="lblsel" id="${id}" data-sbv="${id}" aria-label="${esc(label)}">${opts.map((o,k)=>`<option value="${k?esc(o):""}"${SB.vals[id]===o&&k?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  const dsel=id=>`<select id="${id}" data-sbv="${id}" aria-label="Date line"><option value="">Choose the date line…</option>${s.dates.map(d=>`<option${SB.vals[id]===d?" selected":""}>${esc(d)}</option>`).join("")}</select>`;
+  const hd=(t,id)=>`<div class="heading"><div class="biz">${esc(s.title)}</div><div class="title">${t}</div>${dsel(id)}</div><div class="cols" aria-hidden="true"><span></span><span></span><span></span></div>`;
+  const iss=k=>`<div class="issues-box" id="iss-${k}" hidden></div>`;
+  const sheets=
+  `<section class="sheet stmt" id="sh-is" ${SB.tab!=="is"?"hidden":""}>${hd("Income Statement","d-is")}
+    <div class="srow sec"><span class="l">Revenue</span><span></span><span></span></div>${zone("is-rev","Revenue accounts")}
+    <div class="srow total"><span class="l ind">Total Revenue</span><span></span><span>${mny("f-is-totrev","Total revenue")}</span></div>
+    <div class="srow sec"><span class="l">Expenses</span><span></span><span></span></div>${zone("is-exp","Expense accounts")}
+    <div class="srow total"><span class="l ind">Total Expenses</span><span></span><span class="single">${mny("f-is-totexp","Total expenses")}</span></div>
+    <div class="srow total"><span class="l">${sel("s-is-ni","Profit or loss",["Profit or loss?","Profit","Loss"])}</span><span></span><span class="double">${mny("f-is-ni","Profit or loss")}</span></div>
+    <div class="carry"><span>Profit (or loss) carries to the statement of changes in equity.</span><button class="btn" data-act="sb-tab" data-t="soe">Next: Changes in Equity</button></div>${iss("is")}</section>
+  <section class="sheet stmt" id="sh-soe" ${SB.tab!=="soe"?"hidden":""}>${hd("Statement of Changes in Equity","d-soe")}
+    ${s.begZero?`<div class="srow"><span class="l">${esc(begLbl)}</span><span></span><span>0</span></div>`:`<div class="srow sec"><span class="l">Beginning capital</span><span></span><span></span></div>${zone("soe-beg","Beginning capital")}`}
+    ${s.ans.inv||s.begZero?`<div class="srow"><span class="l ind">Add: Investments by owner</span><span></span><span></span></div>${zone("soe-inv","Owner investments")}`:""}
+    <div class="srow"><span class="l ind">${sel("s-soe-ni","Add profit or less loss",["Add or less?","Add: Profit","Less: Loss"])}</span><span>${mny("f-soe-ni","Profit or loss")}</span><span></span></div>
+    <div class="srow"><span class="l ind">Less: Withdrawals</span><span></span><span></span></div>${zone("soe-wd","Withdrawals")}
+    <div class="srow total"><span class="l ind">${sel("s-soe-chg","Increase or decrease in capital",["Increase or decrease?","Increase in Capital","Decrease in Capital"])}</span><span></span><span>${mny("f-soe-chg","Increase or decrease in capital")}</span></div>
+    <div class="srow total"><span class="l">${esc(capEnd)}</span><span></span><span class="single double">${mny("f-soe-end","Ending capital")}</span></div>
+    <div class="carry"><span>Ending capital carries to the balance sheet.</span><button class="btn" data-act="sb-tab" data-t="bs">Next: Balance Sheet</button></div>${iss("soe")}</section>
+  <section class="sheet stmt" id="sh-bs" ${SB.tab!=="bs"?"hidden":""}>${hd("Balance Sheet","d-bs")}
+    <div class="srow sec"><span class="l">Assets</span><span></span><span></span></div>
+    <div class="srow sec" style="margin-top:2px"><span class="l ind">Current Assets</span><span></span><span></span></div>${zone("bs-ca","Current asset accounts")}
+    <div class="srow total"><span class="l ind2">Total Current Assets</span><span></span><span>${mny("f-bs-totca","Total current assets")}</span></div>
+    <div class="srow sec"><span class="l ind">Long-Term Assets</span><span></span><span></span></div>${zone("bs-lta","Long-term asset accounts")}
+    <div class="srow total"><span class="l ind2">Total Long-Term Assets</span><span></span><span>${mny("f-bs-totlta","Total long-term assets")}</span></div>
+    <div class="srow total"><span class="l">Total Assets</span><span></span><span class="single double">${mny("f-bs-totassets","Total assets")}</span></div>
+    <div class="srow sec" style="margin-top:22px"><span class="l">Liabilities and Owner's Equity</span><span></span><span></span></div>
+    <div class="srow sec" style="margin-top:2px"><span class="l ind">Current Liabilities</span><span></span><span></span></div>${zone("bs-cl","Current liability accounts")}
+    <div class="srow total"><span class="l ind2">Total Current Liabilities</span><span></span><span>${mny("f-bs-totcl","Total current liabilities")}</span></div>
+    <div class="srow sec"><span class="l ind">Long-Term Liabilities</span><span></span><span></span></div>${zone("bs-ltl","Long-term liability accounts")}
+    <div class="srow total"><span class="l ind2">Total Long-Term Liabilities</span><span></span><span>${mny("f-bs-totltl","Total long-term liabilities")}</span></div>
+    <div class="srow total"><span class="l ind">Total Liabilities</span><span></span><span class="single">${mny("f-bs-totliab","Total liabilities")}</span></div>
+    <div class="srow sec"><span class="l ind">Owner's Equity</span><span></span><span></span></div>
+    <div class="srow"><span class="l ind2">${esc(capEnd)}</span><span></span><span>${mny("f-bs-cap","Ending capital")}</span></div>
+    <div class="srow total"><span class="l">Total Liabilities and Owner's Equity</span><span></span><span class="single double">${mny("f-bs-total","Total liabilities and owner's equity")}</span></div>
+    <div class="carry"><span>Total assets should equal total liabilities and owner's equity.</span><button class="btn primary" data-act="sb-check">Check my work</button></div>${iss("bs")}</section>`;
+  return head+`<div class="sb-layout"><aside class="bank${SB.hints?" hints":""}" id="bank" aria-label="Account balances"><h2>${esc(s.title)}</h2><p class="sub2">Account balances</p>
+    <label class="hint-toggle"><input type="checkbox" id="sbHints"${SB.hints?" checked":""}> Show account numbers and Dr/Cr (hint)</label>
+    <div class="tb-head"><span class="anum">No.</span><span>Account</span><span class="amtlbl">Balance</span><span class="dr">Dr</span><span class="cr">Cr</span></div>
+    <div class="list" id="list"></div><div class="tb-foot" id="tbFoot"></div></aside>
+  <div><div class="tabs" role="tablist">${[["is","1","Income Statement"],["soe","2","Changes in Equity"],["bs","3","Balance Sheet"]].map(([k,n,t])=>`<button class="tab" role="tab" data-act="sb-tab" data-t="${k}" aria-selected="${SB.tab===k}"><span class="step">${n}</span> ${t} <span class="badge" id="b-${k}"></span></button>`).join("")}</div>
+  <div class="score" id="score" hidden aria-live="polite"></div>${sheets}</div></div>`;
+}
+function sbAfterRender(){sbBank();sbZones();if(SB.checked&&SB.res)sbShowResults();}
+function sbBank(){
+  const s=SB.scn;let ids=SB.hints?s.cards.slice().sort((a,b)=>a.num-b.num).map(c=>c.id):s.order;ids=ids.filter(id=>!SB.placed[id]);
+  const list=$("list");if(!list)return;
+  if(!ids.length)list.innerHTML='<div class="empty">Every account is placed. Fill in the totals on each statement, then check your work.</div>';
+  else list.innerHTML=ids.map(id=>{const c=cardById(id);
+    const amt=SB.hints?`<span class="amt${c.side==="Dr"?"":" blank"}">${fmt(c.amt)}</span><span class="amt${c.side==="Cr"?"":" blank"}">${fmt(c.amt)}</span>`:`<span class="amt">${fmt(c.amt)}</span>`;
+    return `<button class="acct${SB.selected===id?" selected":""}" draggable="true" data-card="${id}" aria-pressed="${SB.selected===id}"><span class="anum">${c.cat==="investment"?"":c.num}</span><span class="nm">${esc(c.name)}${c.sub?`<small>${esc(c.sub)}</small>`:""}</span>${amt}</button>`;}).join("");
+  const dr=s.cards.filter(c=>c.side==="Dr").reduce((a,c)=>a+c.amt,0),cr=s.cards.filter(c=>c.side==="Cr").reduce((a,c)=>a+c.amt,0);
+  $("tbFoot").innerHTML=`<span>Totals</span><span>${fmt(dr)}</span><span>${fmt(cr)}</span>`;
+}
+function sbZones(){
+  document.querySelectorAll(".zone").forEach(z=>{const zid=z.dataset.zone,col=ZONES[zid].col;
+    const ids=Object.keys(SB.placed).filter(id=>SB.placed[id]===zid).map(cardById).sort((a,b)=>a.num-b.num);
+    z.querySelector(".items").innerHTML=ids.map(c=>{const mark=SB.marks[c.id]?" "+SB.marks[c.id]:"";const v=`<span class="v c${col}">${fmt(c.amt)}</span>`;
+      return `<div class="item${mark}" draggable="true" data-card="${c.id}"><span class="l"><span class="nm">${esc(c.name)}</span><button class="x" data-act="sb-remove" data-card="${c.id}" aria-label="Send ${esc(c.name)} back to the list">×</button></span>${col===2?v+"<span></span>":"<span></span>"+v}</div>`;}).join("");
+    const drop=z.querySelector(".drop");drop.textContent=SB.selected?"Tap here to place "+cardById(SB.selected).name:(ids.length?"":"Drag or tap accounts here");
+    drop.hidden=!(SB.selected||!ids.length);z.classList.toggle("armed",!!SB.selected);});
+}
+function sbSelect(id){SB.selected=SB.selected===id?null:id;sbBank();sbZones();sbSelbar();}
+function sbSelbar(){const b=$("selbar");if(SB.selected&&S.view==="statements"){$("selText").textContent="Placing "+cardById(SB.selected).name+". Tap a section on the statement.";b.hidden=false;}else b.hidden=true;}
+function sbPlace(cardId,zid){if(!cardId||!ZONES[zid]||!cardById(cardId))return;SB.placed[cardId]=zid;SB.selected=null;sbInvalidate();sbBank();sbZones();sbSelbar();}
+function sbUnplace(cardId){delete SB.placed[cardId];sbInvalidate();sbBank();sbZones();}
+function sbInvalidate(){if(!SB.checked)return;SB.checked=false;SB.marks={};SB.res=null;sbClearResults();}
+function sbClearResults(){
+  document.querySelectorAll("#view .money.ok,#view .money.bad,#view .lblsel.ok,#view .lblsel.bad,#view .heading select.ok,#view .heading select.bad").forEach(el=>el.classList.remove("ok","bad"));
+  ["is","soe","bs"].forEach(k=>{const b=$("b-"+k);if(b){b.textContent="";b.className="badge";}const i=$("iss-"+k);if(i){i.hidden=true;i.innerHTML="";}});
+  const sc=$("score");if(sc){sc.hidden=true;sc.innerHTML="";}sbZones();
+}
+function sbFields(){
+  const a=SB.scn.ans;
+  return [
+   {id:"f-is-totrev",st:"is",exp:a.R,name:"Total Revenue",tip:"Add up every revenue account."},
+   {id:"f-is-totexp",st:"is",exp:a.E,name:"Total Expenses",tip:"Add up every expense account."},
+   {id:"f-is-ni",st:"is",exp:Math.abs(a.NI),abs:true,sel:"s-is-ni",selExp:a.NI>=0?"Profit":"Loss",name:"The bottom line",tip:"Total revenue minus total expenses. If expenses are larger, it's a loss."},
+   {id:"f-soe-ni",st:"soe",exp:Math.abs(a.NI),abs:true,sel:"s-soe-ni",selExp:a.NI>=0?"Add: Profit":"Less: Loss",name:"The profit (loss) line",tip:"Copy the bottom line from your income statement, and match the label to it."},
+   {id:"f-soe-chg",st:"soe",exp:Math.abs(a.chg),abs:true,sel:"s-soe-chg",selExp:a.chg>=0?"Increase in Capital":"Decrease in Capital",name:"The change in capital",tip:(a.inv?"Investments, plus profit (or minus a loss), minus withdrawals.":"Profit (or minus a loss), minus withdrawals."),anyLabel:a.chg===0},
+   {id:"f-soe-end",st:"soe",exp:a.end,name:"Ending capital",tip:"Beginning capital plus an increase, or minus a decrease."},
+   {id:"f-bs-totca",st:"bs",exp:a.CA,name:"Total Current Assets",tip:"Add up the assets that will be used or turned into cash within a year."},
+   {id:"f-bs-totlta",st:"bs",exp:a.LTA,name:"Total Long-Term Assets",tip:"Add up the assets the business will use for more than a year."},
+   {id:"f-bs-totassets",st:"bs",exp:a.A,name:"Total Assets",tip:"Total current assets plus total long-term assets."},
+   {id:"f-bs-totcl",st:"bs",exp:a.CL,name:"Total Current Liabilities",tip:"Add up the debts due within a year."},
+   {id:"f-bs-totltl",st:"bs",exp:a.LTL,name:"Total Long-Term Liabilities",tip:a.LTL?"Add up the debts due in more than a year.":"There are no long-term liabilities, so the total is 0."},
+   {id:"f-bs-totliab",st:"bs",exp:a.L,name:"Total Liabilities",tip:"Total current liabilities plus total long-term liabilities."},
+   {id:"f-bs-cap",st:"bs",exp:a.end,name:"Owner's equity",tip:"Use the ending capital from the statement of changes in equity, not the beginning balance."},
+   {id:"f-bs-total",st:"bs",exp:a.LOE,name:"Total Liabilities and Owner's Equity",tip:"Total liabilities plus ending capital. It should match total assets."}
+  ];
+}
+function sbFeedback(c,z){
+  const zst=ZONES[z].st,aZ=z==="bs-ca"||z==="bs-lta",lZ=z==="bs-cl"||z==="bs-ltl",isA=c.zone==="bs-ca"||c.zone==="bs-lta",isL=c.zone==="bs-cl"||c.zone==="bs-ltl";
+  if(isA&&aZ&&c.zone==="bs-ca")return [c.name+" will be used up or turned into cash within a year, so it's a current asset.","placing"];
+  if(isA&&aZ)return [c.name+" will be used by the business for more than a year, so it's a long-term asset.","placing"];
+  if(isL&&lZ&&c.zone==="bs-cl")return [c.name+" is due within a year, so it's a current liability.","placing"];
+  if(isL&&lZ)return [c.name+" isn't due for more than a year, so it's a long-term liability.","placing"];
+  if(c.cat==="unearned")return ["Unearned Revenue isn't revenue yet. The business still owes the service, so it's a liability.","unearned"];
+  if(isA&&lZ)return [c.name+" is something the business owns, so it's an asset.","category"];
+  if(isL&&aZ)return [c.name+" is something the business owes, so it's a liability.","category"];
+  if(c.cat==="withdrawals")return [c.name+" isn't an expense. Withdrawals reduce capital on the statement of changes in equity.","withdrawals"];
+  if(c.cat==="supplies"&&z==="is-exp")return ["Supplies is the asset still on hand. Only Supplies Expense (what's used up) goes on the income statement.","supplies"];
+  if(c.cat==="prepaid")return [c.name+" has been paid for but not used up yet, so it's an asset.","prepaid"];
+  if(c.cat==="capital"&&SB.scn.begZero)return ["In the first month, the Capital account holds only what the owner invested. It goes on the investments line of the statement of changes in equity. The balance sheet shows ending capital, which you calculate.","placing"];
+  if(c.cat==="capital"&&zst==="bs")return ["The balance sheet uses ending capital, which you calculate. Beginning capital starts the statement of changes in equity.","placing"];
+  if(c.cat==="capital")return [c.name+" is the beginning balance, so it goes on the first line of the statement of changes in equity.","placing"];
+  if(c.cat==="investment")return ["An additional investment increases capital. It's added on the statement of changes in equity.","investment"];
+  if(c.cat==="expense"&&zst==="bs")return [c.name+" is used up, not owned. Expenses go on the income statement.","category"];
+  if(c.cat==="revenue"&&zst==="bs")return [c.name+" is earned during the period, so it goes on the income statement.","category"];
+  if((c.cat==="liab"||c.cat==="ltliab")&&zst!=="bs")return [c.name+" is a debt the business owes. It goes with the liabilities on the balance sheet.","category"];
+  if((c.cat==="asset"||c.cat==="ltasset")&&zst!=="bs")return [c.name+" is something the business owns. It goes with the assets on the balance sheet.","category"];
+  return [c.name+" belongs in "+ZONES[c.zone].where+".","placing"];
+}
+function sbCheck(){
+  const s=SB.scn;let score=0,max=0;const iss={is:[],soe:[],bs:[]},concepts=[];SB.marks={};const mk={};
+  s.cards.forEach(c=>{max++;const p=SB.placed[c.id];
+    if(p===c.zone){score++;SB.marks[c.id]="ok";}
+    else if(!p)iss[ZONES[c.zone].st].push(c.name+" hasn't been placed yet.");
+    else{SB.marks[c.id]="bad";const [m,cc]=sbFeedback(c,p);iss[ZONES[p].st].push(m);concepts.push(cc);}});
+  [["d-is","is",s.dates[0],"An income statement covers a period of time. Choose the date line that shows that."],
+   ["d-soe","soe",s.dates[0],"The statement of changes in equity covers the same period as the income statement."],
+   ["d-bs","bs",s.dates[1],"A balance sheet is a snapshot of one day, not a period of time."]].forEach(([id,st,exp,tip])=>{
+    max++;const ok=SB.vals[id]===exp;mk[id]=ok;if(ok)score++;else{iss[st].push((SB.vals[id]?"Date line: ":"Date line is blank. ")+tip);concepts.push("dates");}});
+  sbFields().forEach(f=>{max++;const v=parse(SB.vals[f.id]);
+    const numOk=v!==null&&(f.abs?Math.abs(v)===f.exp:v===f.exp);
+    const selOk=!f.sel||f.anyLabel||SB.vals[f.sel]===f.selExp;
+    mk[f.id]=numOk;if(f.sel)mk[f.sel]=selOk;
+    if(numOk&&selOk){score++;return;}
+    concepts.push("totals");
+    if(v===null)iss[f.st].push(f.name+" is blank. "+f.tip);
+    else if(!numOk&&!f.abs&&v===-f.exp)iss[f.st].push(f.name+": the number is right but it shouldn't be negative.");
+    else if(!numOk)iss[f.st].push(f.name+" isn't right yet. "+f.tip);
+    else iss[f.st].push(f.name+": the number is right, but check the label.");});
+  SB.checked=true;SB.res={score,max,iss,mk};logMistakes(concepts);if(score===max)bump("statements");
+  sbZones();sbShowResults();
+}
+function sbShowResults(){
+  const {score,max,iss,mk}=SB.res;
+  Object.keys(mk).forEach(id=>{const el=$(id);if(el){el.classList.toggle("ok",mk[id]);el.classList.toggle("bad",!mk[id]);}});
+  ["is","soe","bs"].forEach(k=>{const b=$("b-"+k),n=iss[k].length;b.textContent=n?n+" to fix":"✓";b.className="badge "+(n?"bad":"ok");
+    const box=$("iss-"+k);box.hidden=false;box.className="issues-box"+(n?"":" allgood");
+    box.innerHTML=n?`<h3>Fix these on the ${ST_NAME[k]}</h3><ul>${iss[k].map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"<h3>This statement is correct.</h3>";});
+  const sc=$("score");sc.hidden=false;
+  sc.innerHTML=`<strong>${score} / ${max}</strong> `+(score===max?" Every statement is correct, and your balance sheet balances.":" Green is correct, red needs another look. Open each statement to see what to fix.");
+}
+function sbReveal(){
+  const s=SB.scn;s.cards.forEach(c=>SB.placed[c.id]=c.zone);SB.selected=null;
+  SB.vals["d-is"]=s.dates[0];SB.vals["d-soe"]=s.dates[0];SB.vals["d-bs"]=s.dates[1];
+  sbFields().forEach(f=>{SB.vals[f.id]=fmt(f.exp);if(f.sel)SB.vals[f.sel]=f.selExp;});
+  render();sbCheck();
+}
+
+/* ================= Chapter 3: adjusting entries ================= */
+const CH3=[["adj-prepaid","Prepaid expenses","Insurance, rent and supplies used up"],["adj-dep","Depreciation","Long-term assets wearing out"],["adj-unearned","Unearned revenue","Cash first, work later"],["adj-accrev","Accrued revenue","Work done, not billed yet"],["adj-accexp","Accrued expenses","Used it, not paid yet"],["adj-mix","Mixed review","Name the type, then the entry"]];
+const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const rpick=a=>a[Math.floor(Math.random()*a.length)];
+const ADJ_ACCTS=[["Assets",["Cash","Accounts Receivable","Interest Receivable","Supplies","Prepaid Insurance","Prepaid Rent","Equipment","Vehicles","Furniture"]],["Contra-assets",["Accumulated Depreciation, Equipment","Accumulated Depreciation, Vehicles","Accumulated Depreciation, Furniture"]],["Liabilities",["Accounts Payable","Salaries Payable","Interest Payable","Unearned Revenue"]],["Revenue",["Service Revenue","Interest Income"]],["Expenses",["Supplies Expense","Insurance Expense","Rent Expense","Depreciation Expense","Salaries Expense","Interest Expense","Utilities Expense"]]];
+const adjKind=a=>{for(const [g,l] of ADJ_ACCTS)if(l.includes(a))return g;return "";};
+const KIND_A={"Assets":"an asset","Contra-assets":"a contra-asset","Liabilities":"a liability","Revenue":"a revenue account","Expenses":"an expense"};
+const KIND_UP={"Assets":"D","Contra-assets":"C","Liabilities":"C","Revenue":"C","Expenses":"D"};
+const adjFamily=a=>/^Prepaid|^Supplies$/.test(a)?"prepaid":/^Accumulated/.test(a)?"dep":a==="Unearned Revenue"?"unearned":/Receivable/.test(a)?"accrev":/Payable/.test(a)?"accexp":null;
+const ADJ_WHY={prepaid:"Here the cash was paid first and the benefit is being used up, so this is a prepaid expense.",dep:"Here a long-term asset is wearing out, so this is depreciation.",unearned:"Here the customer paid first and the work is now being done, so this is unearned revenue.",accrev:"Here the work is done but there's no bill and no cash yet, so this is accrued revenue.",accexp:"Here the business has used something it hasn't paid for yet, so this is an accrued expense."};
+const FAM_NOTE={prepaid:"Prepaid accounts and Supplies are for costs paid in advance.",dep:"Accumulated Depreciation is only for long-term assets wearing out.",unearned:"Unearned Revenue is for cash received before the work is done.",accrev:"Receivables are for revenue earned before the cash arrives.",accexp:"Payables are for expenses used before they're paid."};
+const ADJ_OMIT={prepaid:"Assets overstated and expenses understated, so profit and owner's equity are overstated.",dep:"Assets overstated (accumulated depreciation too low) and expenses understated, so profit and owner's equity are overstated.",unearned:"Liabilities overstated and revenue understated, so profit and owner's equity are understated.",accrev:"Assets understated and revenue understated, so profit and owner's equity are understated.",accexp:"Liabilities understated and expenses understated, so profit and owner's equity are overstated."};
+const obo=(unit,n,msg,c)=>[[unit*(n-1),msg,c],[unit*(n+1),msg,c]].filter(x=>x[0]>0&&n>1);
+const monthsMsg=(start,n)=>`Count the months again. From ${start} 1 to Dec. 31 is ${n} month${n>1?"s":""}, counting both ends.`;
+const ADJ=[
+{id:"prepaid",name:"Prepaid expenses",fam:"Deferral",tag:"Paid the cash first, used it up later.",
+ body:["When a business pays in advance for insurance, rent or supplies, it records an <b>asset</b>, because it owns a future benefit.","As time passes, or as supplies get used, part of that asset becomes an <b>expense</b>. The adjustment moves the used-up part out of the asset and into an expense."],
+ rule:["Insurance Expense (the part used)","Prepaid Insurance"],
+ formula:["Used = Total cost ÷ Months covered × Months used","Supplies used = Opening balance + Purchases − Count on hand"],
+ ex:{text:"Sept. 1: paid $2,400 for a 12-month insurance policy. By Dec. 31, four months (Sept. to Dec.) are used up: $2,400 ÷ 12 × 4 = $800.",tl:{labels:MS,from:8,to:12},tlnote:"Months of the policy used by Dec. 31",je:[["Insurance Expense",800],["Prepaid Insurance",800]]},
+ gen(){const v=rnd(0,3);
+  if(v===0){const m=rnd(3,11),n=rpick([12,24]),mon=rpick([100,150,200,250,300]),cost=mon*n,used=13-m,amt=mon*used,S0=MONTHS[m-1];
+   return {text:`On ${S0} 1, the business paid ${money(cost)} cash for a ${n}-month insurance policy and debited Prepaid Insurance.`,dr:"Insurance Expense",cr:"Prepaid Insurance",amt,
+    tl:{labels:MS,from:m-1,to:12},tlnote:`Months used by Dec. 31: ${used}`,hint:`Find the cost of one month, then count the months from ${S0} 1 to Dec. 31.`,
+    steps:[`Cost per month = ${money(cost)} ÷ ${n} = ${money(mon)}`,`Months used (${MS[m-1]} to Dec.) = ${used}`,`Insurance used = ${money(mon)} × ${used} = ${money(amt)}`],
+    traps:[[cost,"That's the whole policy. Only the months already used by Dec. 31 become an expense.","adj-months"],[mon*(n-used),"That's the part not used yet, which stays in Prepaid Insurance. The entry moves the used part.","adj-used"],[mon,`That's one month. Multiply by the ${used} months used.`,"adj-months"],...obo(mon,used,monthsMsg(S0,used),"adj-months")]};}
+  if(v===1){const m=rnd(8,11),mon=rpick([800,1000,1200,1500,1800]),cost=mon*6,used=13-m,amt=mon*used,S0=MONTHS[m-1];
+   return {text:`On ${S0} 1, the business paid ${money(cost)} for six months of rent in advance and debited Prepaid Rent.`,dr:"Rent Expense",cr:"Prepaid Rent",amt,
+    tl:{labels:MS,from:m-1,to:12},tlnote:`Months of rent used by Dec. 31: ${used}`,hint:"How many of the six months have already gone by at Dec. 31?",
+    steps:[`Rent per month = ${money(cost)} ÷ 6 = ${money(mon)}`,`Months used (${MS[m-1]} to Dec.) = ${used}`,`Rent used = ${money(mon)} × ${used} = ${money(amt)}`],
+    traps:[[cost,"That's all six months. Only the months already used by Dec. 31 become Rent Expense.","adj-months"],[mon*(6-used),"That's the rent still prepaid for next year. The entry moves the used part.","adj-used"],[mon,`That's one month. Multiply by the ${used} months used.`,"adj-months"],...obo(mon,used,monthsMsg(S0,used),"adj-months")]};}
+  if(v===2){const bal=rnd(12,40)*50,left=rnd(3,Math.floor(bal/50)-4)*50,amt=bal-left;
+   return {text:`The trial balance shows Supplies of ${money(bal)}. A count on Dec. 31 shows ${money(left)} of supplies still on hand.`,dr:"Supplies Expense",cr:"Supplies",amt,
+    hint:"The entry records what was used, not what is left.",steps:[`Supplies on the books = ${money(bal)}`,`Supplies still on hand = ${money(left)}`,`Supplies used = ${money(bal)} − ${money(left)} = ${money(amt)}`],
+    traps:[[left,"That's the supplies still on hand, which stay in the Supplies account. Record what was used: balance − count.","adj-used"],[bal,"That's the whole balance. Subtract the count still on hand.","adj-used"]]};}
+  const open=rnd(4,20)*50,buy=rnd(20,80)*50,left=rnd(3,12)*50,amt=open+buy-left;
+  return {text:`Supplies had a ${money(open)} balance on January 1. During the year, ${money(buy)} of supplies were bought and debited to Supplies. A count on Dec. 31 shows ${money(left)} on hand.`,dr:"Supplies Expense",cr:"Supplies",amt,
+   hint:"First find all the supplies available (opening + purchases), then subtract what's left.",steps:[`Supplies available = ${money(open)} + ${money(buy)} = ${money(open+buy)}`,`Still on hand = ${money(left)}`,`Supplies used = ${money(open+buy)} − ${money(left)} = ${money(amt)}`],
+   traps:[[buy-left,"You left out the opening balance. Supplies available = opening balance + purchases.","adj-used"],[left,"That's what's still on hand. Record what was used.","adj-used"],[open+buy,"That's everything available. Subtract the count on hand.","adj-used"]]};}},
+{id:"dep",name:"Depreciation",fam:"Deferral",tag:"A long-term asset wears out a little every year.",
+ body:["Equipment, vehicles and furniture help earn revenue for several years, so their cost is spread over their <b>useful life</b> as an expense.","You never credit the asset account itself. You credit a <b>contra-asset</b>, Accumulated Depreciation, so the original cost stays on the balance sheet. Cost minus accumulated depreciation is the <b>carrying amount</b>."],
+ rule:["Depreciation Expense","Accumulated Depreciation, Equipment"],
+ formula:["Annual depreciation = (Cost − Residual value) ÷ Useful life","Bought partway through the year? × Months owned ÷ 12","Carrying amount = Cost − Accumulated depreciation"],
+ ex:{text:"A delivery van costs $45,000, has a residual value of $5,000 and a useful life of 5 years. It was bought April 1. ($45,000 − $5,000) ÷ 5 = $8,000 a year × 9 ÷ 12 = $6,000.",tl:{labels:MS,from:3,to:12},tlnote:"Months owned this year",je:[["Depreciation Expense",6000],["Accumulated Depreciation, Vehicles",6000]]},
+ gen(){const a=rpick([["equipment","Equipment"],["a delivery vehicle","Vehicles"],["office furniture","Furniture"]]),n=rpick([4,5,8,10]),annual=120*rnd(10,80),res=rpick([0,500*rnd(1,8),500*rnd(1,8)]),cost=annual*n+res,full=Math.random()<.3,m=full?1:rnd(2,10),mo=13-m,amt=annual*mo/12,S0=MONTHS[m-1];
+  const traps=[];if(!full)traps.push([annual,`That's a full year of depreciation. It was owned for only ${mo} months this year, so multiply by ${mo}/12.`,"adj-months"]);
+  if(res)traps.push([Math.round(cost/n*mo/12),"You forgot to subtract the residual value before dividing by the useful life.","adj-residual"]);
+  if(!full)traps.push(...obo(annual/12,mo,monthsMsg(S0,mo),"adj-months"));
+  traps.push([cost,"That's the asset's whole cost. Depreciation spreads the cost over its useful life.","adj-residual"]);
+  return {text:`On ${S0} 1, the business bought ${a[0]} for ${money(cost)}. It has ${res?`an estimated residual value of ${money(res)}`:"no residual value"} and a useful life of ${n} years. Record this year's straight-line depreciation.`,dr:"Depreciation Expense",cr:"Accumulated Depreciation, "+a[1],amt,asset:a[1],
+   tl:{labels:MS,from:m-1,to:12},tlnote:`Months owned this year: ${mo}`,hint:full?"It was owned all year, so you need one full year of depreciation. Subtract the residual value first.":`Find one year of depreciation first (subtract the residual value), then take only the ${mo} months it was owned.`,
+   steps:[`Depreciable amount = ${money(cost)} − ${money(res)} = ${money(cost-res)}`,`Annual depreciation = ${money(cost-res)} ÷ ${n} = ${money(annual)}`,full?`Owned all 12 months, so depreciation = ${money(annual)}`:`Months owned (${MS[m-1]} to Dec.) = ${mo}, so ${money(annual)} × ${mo} ÷ 12 = ${money(amt)}`],traps};}},
+{id:"unearned",name:"Unearned revenue",fam:"Deferral",tag:"Got the cash first, earned it later.",
+ body:["When a customer pays before the work is done, the business owes them the service. That obligation is a <b>liability</b>.","As the work gets done, the liability shrinks and the business has earned <b>revenue</b>. The adjustment moves the earned part out of the liability."],
+ rule:["Unearned Revenue","Service Revenue"],
+ formula:["Earned = Amount received ÷ Months of service × Months completed","Or: Unearned balance − Amount still unearned"],
+ ex:{text:"Nov. 1: a customer paid $3,000 for six months of lessons, credited to Unearned Revenue. By Dec. 31, two months have been delivered: $3,000 ÷ 6 × 2 = $1,000.",tl:{labels:["Nov","Dec","Jan","Feb","Mar","Apr"],from:0,to:2},tlnote:"Months of service delivered by Dec. 31",je:[["Unearned Revenue",1000],["Service Revenue",1000]]},
+ gen(){if(Math.random()<.6){const m=rnd(7,11),n=rpick([6,12]),mon=rpick([150,200,250,300,400,500]),cost=mon*n,done=Math.min(13-m,n),amt=mon*done,S0=MONTHS[m-1],labs=Array.from({length:n},(_,i)=>MS[(m-1+i)%12]);
+   return {text:`On ${S0} 1, a customer paid ${money(cost)} in advance for ${n} months of service. The business credited Unearned Revenue.`,dr:"Unearned Revenue",cr:"Service Revenue",amt,
+    tl:{labels:labs,from:0,to:done},tlnote:`Months of service delivered by Dec. 31: ${done}`,hint:"Only the months already delivered have been earned. The rest is still owed to the customer.",
+    steps:[`Revenue per month = ${money(cost)} ÷ ${n} = ${money(mon)}`,`Months delivered (${MS[m-1]} to Dec.) = ${done}`,`Revenue earned = ${money(mon)} × ${done} = ${money(amt)}`],
+    traps:[[cost,"That's everything the customer paid. Only the months delivered by Dec. 31 are earned.","adj-months"],[mon*(n-done),"That's the part still unearned, which stays a liability. The entry moves the earned part into revenue.","adj-used"],...obo(mon,done,monthsMsg(S0,done),"adj-months")]};}
+  const bal=rnd(20,90)*100,still=rnd(4,Math.floor(bal/100)-6)*100,amt=bal-still;
+  return {text:`Unearned Revenue has a balance of ${money(bal)} on the trial balance. A review of customer contracts shows ${money(still)} of the work still hasn't been done at Dec. 31.`,dr:"Unearned Revenue",cr:"Service Revenue",amt,
+   hint:"The entry records the part that has now been earned, not the part still owed.",steps:[`Unearned Revenue balance = ${money(bal)}`,`Still unearned at Dec. 31 = ${money(still)}`,`Earned this period = ${money(bal)} − ${money(still)} = ${money(amt)}`],
+   traps:[[still,"That's the part still unearned. The entry records what has been earned: balance − still unearned.","adj-used"],[bal,"That's the whole balance. Subtract the part still unearned.","adj-used"]]};}},
+{id:"accrev",name:"Accrued revenue",fam:"Accrual",tag:"Earned it, but no bill sent and no cash yet.",
+ body:["Revenue belongs in the period when the work was done, even if no invoice has gone out yet.","The adjustment records the <b>revenue</b> now, along with a <b>receivable</b> (an asset) for the cash still to come. Interest earned on a note receivable works the same way."],
+ rule:["Accounts Receivable","Service Revenue"],
+ formula:["Interest earned = Principal × Annual rate × Months ÷ 12"],
+ ex:{text:"By Dec. 31, the business has completed $1,800 of work for clients that won't be billed until January.",je:[["Accounts Receivable",1800],["Service Revenue",1800]]},
+ gen(){if(Math.random()<.5){const x=rnd(8,60)*50;
+   return {text:`By Dec. 31, the business has completed ${money(x)} of services for customers. These customers won't be billed until January.`,dr:"Accounts Receivable",cr:"Service Revenue",amt:x,
+    hint:"The work is done, so the revenue is earned. What asset does the business have until it collects?",steps:[`Services performed but not yet billed = ${money(x)}`,"The revenue is earned in December, and the customers owe the business that amount."],traps:[]};}
+  const p=12000*rnd(1,5),r=rpick([3,4,5,6,8]),m=rnd(5,11),mo=13-m,amt=p*r/100*mo/12,S0=MONTHS[m-1];
+  return {text:`On ${S0} 1, the business accepted a ${money(p)}, ${r}% one-year note receivable from a customer. No interest has been received yet.`,dr:"Interest Receivable",cr:"Interest Income",amt,
+   tl:{labels:MS,from:m-1,to:12},tlnote:`Months of interest earned by Dec. 31: ${mo}`,hint:"Use Principal × Rate × Months ÷ 12. The rate is per year.",
+   steps:[`Months from ${MS[m-1]} 1 to Dec. 31 = ${mo}`,`Interest = ${money(p)} × ${r}% × ${mo} ÷ 12 = ${money(amt)}`],
+   traps:[[p*r/100,`That's a full year of interest. Only ${mo} months have passed, so multiply by ${mo}/12.`,"adj-interest"],...obo(p*r/1200,mo,monthsMsg(S0,mo),"adj-months")]};}},
+{id:"accexp",name:"Accrued expenses",fam:"Accrual",tag:"Used it, but haven't paid for it yet.",
+ body:["Employees have worked, interest has built up, or the hydro has been used, but the bill won't be paid until next period.","The adjustment records the <b>expense</b> in this period, along with a <b>liability</b> for what is owed."],
+ rule:["Salaries Expense","Salaries Payable"],
+ formula:["Accrued salaries = Pay per day × Days worked since the last payday","Interest owed = Principal × Annual rate × Months ÷ 12"],
+ ex:{text:"Weekly payroll is $4,000 for a Monday-to-Friday week, paid every Friday. Dec. 31 falls on a Wednesday, so three days are owed: $4,000 ÷ 5 × 3 = $2,400.",tl:{labels:["Mon","Tue","Wed","Thu","Fri"],from:0,to:3},tlnote:"Days worked but not yet paid at Dec. 31",je:[["Salaries Expense",2400],["Salaries Payable",2400]]},
+ gen(){const v=rnd(0,3);
+  if(v===0){const w=500*rnd(4,20),d=rnd(1,4),D=["Monday","Tuesday","Wednesday","Thursday"][d-1],amt=w/5*d;
+   return {text:`Employees earn ${money(w)} for a five-day week (Monday to Friday) and are paid every Friday. This year, Dec. 31 falls on a ${D}.`,dr:"Salaries Expense",cr:"Salaries Payable",amt,
+    tl:{labels:["Mon","Tue","Wed","Thu","Fri"],from:0,to:d},tlnote:`Days worked but not paid by Dec. 31: ${d}`,hint:`Find one day of pay, then count the days from Monday up to and including ${D}.`,
+    steps:[`Pay per day = ${money(w)} ÷ 5 = ${money(w/5)}`,`Days worked since last Friday (Mon. to ${D.slice(0,3)}.) = ${d}`,`Salaries owed = ${money(w/5)} × ${d} = ${money(amt)}`],
+    traps:[[w,`That's the whole week's pay. Only ${d} day${d>1?"s":""} had been worked by Dec. 31.`,"adj-months"],[w/5,`That's one day. Multiply by the ${d} days worked.`,"adj-months"],...obo(w/5,d,`Count the days again: Monday up to and including ${D} is ${d} day${d>1?"s":""}.`,"adj-months")]};}
+  if(v===1){const X=140*rnd(20,80),start=rnd(20,29),days=32-start,daily=X/14,amt=daily*days;
+   return {text:`Employees work seven days a week and earn ${money(X)} for each 14-day pay period. The current period runs from December ${start} to January ${start-18}, with payday a few days later. None of these salaries have been recorded.`,dr:"Salaries Expense",cr:"Salaries Payable",amt,
+    hint:`Find one day of pay, then count the days from December ${start} to December 31, counting both.`,
+    steps:[`Pay per day = ${money(X)} ÷ 14 = ${money(daily)}`,`Days worked in December (Dec. ${start} to 31) = ${days}`,`Salaries owed = ${money(daily)} × ${days} = ${money(amt)}`],
+    traps:[[X,"That's the whole pay period. Only the days worked in December are owed at Dec. 31.","adj-months"],...obo(daily,days,`Count the days again: from Dec. ${start} to Dec. 31 is ${days} days, counting both.`,"adj-months")]};}
+  if(v===2){const p=12000*rnd(1,6),r=rpick([4,5,6,7,8]),m=rnd(3,11),mo=13-m,amt=p*r/100*mo/12,S0=MONTHS[m-1];
+   return {text:`On ${S0} 1, the business borrowed ${money(p)} from the bank by signing a ${r}% note payable. Interest is due when the note is repaid next year.`,dr:"Interest Expense",cr:"Interest Payable",amt,
+    tl:{labels:MS,from:m-1,to:12},tlnote:`Months of interest owed by Dec. 31: ${mo}`,hint:"Use Principal × Rate × Months ÷ 12. Only count the months the money was borrowed this year.",
+    steps:[`Months from ${MS[m-1]} 1 to Dec. 31 = ${mo}`,`Interest = ${money(p)} × ${r}% × ${mo} ÷ 12 = ${money(amt)}`],
+    traps:[[p*r/100,`That's a full year of interest. Only ${mo} months have passed, so multiply by ${mo}/12.`,"adj-interest"],...obo(p*r/1200,mo,monthsMsg(S0,mo),"adj-months")]};}
+  const x=rnd(6,30)*25;
+  return {text:`The December hydro bill of ${money(x)} arrived on Dec. 30. It will be paid in January and hasn't been recorded.`,dr:"Utilities Expense",cr:"Accounts Payable",amt:x,
+   hint:"The hydro was used in December. The business owes the supplier until the bill is paid.",steps:[`December utilities used = ${money(x)}`,"Record the expense now, with a payable to the supplier."],traps:[]};}}
+];
+S.adj={type:null,prob:null,ptype:null,biz:"",vals:{},mirror:true,attempted:false,att:0,hint:0,fb:null,marks:null,picked:null,revealed:false,focus:null,score:store.get("adjScore",{})};
+const adjTypeOf=v=>v==="adj-mix"?null:ADJ.find(t=>"adj-"+t.id===v);
+function newAdjProb(){
+  const A=S.adj, pt=A.type==="adj-mix"?rpick(ADJ):adjTypeOf(A.type);
+  Object.assign(A,{ptype:pt,prob:pt.gen(),biz:rpick(BIZ).name,vals:{},mirror:true,attempted:false,att:0,hint:0,fb:null,marks:null,picked:null,revealed:false});
+}
+function adjTl(tl,note){if(!tl)return "";return `<div class="tl" style="grid-template-columns:repeat(${tl.labels.length},minmax(0,1fr))" aria-hidden="true">${tl.labels.map((l,i)=>`<span class="${i>=tl.from&&i<tl.to?"on":""}">${l}</span>`).join("")}</div><p class="tl-note">${esc(note)}</p>`;}
+function adjJe(dr,cr,amt){const a=amt==null?"":money(amt);return `<table class="adj-je"><tr><td>${esc(dr)}</td><td class="n">${a}</td><td class="n"></td></tr><tr><td class="cr">${esc(cr)}</td><td class="n"></td><td class="n">${a}</td></tr></table>`;}
+function adjSolution(){const A=S.adj,p=A.prob,pt=A.ptype;
+  return `${A.type==="adj-mix"?`<p><b>Type:</b> ${esc(pt.name)} (${pt.fam.toLowerCase()})</p>`:""}<ol>${p.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><div class="adj-box"><span class="eyebrow">Dec. 31 adjusting entry</span>${adjJe(p.dr,p.cr,p.amt)}</div><p class="adj-omit"><b>If this entry were forgotten:</b> ${esc(ADJ_OMIT[pt.id])}</p>`;}
+function adjAcctMsg(chosen,side,p,pt){
+  const right=side==="debit"?p.dr:p.cr;
+  if(pt.id==="dep"&&side==="credit"&&["Equipment","Vehicles","Furniture"].includes(chosen))return ["Never credit the asset itself. Depreciation is credited to its contra-asset, Accumulated Depreciation, so the original cost stays on the balance sheet.","adj-contra"];
+  if(pt.id==="dep"&&/^Accumulated/.test(chosen))return [`Match the accumulated depreciation account to the asset in the problem (${p.asset}).`,"wrongacct"];
+  const fam=adjFamily(chosen);
+  if(fam&&fam!==pt.id)return [ADJ_WHY[pt.id]+" "+FAM_NOTE[fam],"adj-identify"];
+  if(adjKind(chosen)===adjKind(right))return [`Your ${side} account is the right kind (${KIND_A[adjKind(right)].replace(/^an? /,"")}), but not the right one. Match it to what's in the problem.`,"wrongacct"];
+  return [`Your ${side} account isn't right. The ${side} here should be ${KIND_A[adjKind(right)]}.`,"wrongacct"];
+}
+function adjCheck(){
+  const A=S.adj,p=A.prob,pt=A.ptype,v=A.vals,dv=parse(v.drv),cv=parse(v.crv),msgs=[],con=[],isMix=A.type==="adj-mix";
+  const okD=v.dra===p.dr,okC=v.cra===p.cr;
+  if(!v.dra||!v.cra)msgs.push("Choose an account on both lines.");
+  else if(v.dra==="Cash"||v.cra==="Cash"){msgs.push("Adjusting entries never touch Cash. No money changes hands on Dec. 31; you're only updating balances that are out of date.");con.push("adj-cash");}
+  else if(v.dra===p.cr&&v.cra===p.dr){const k1=adjKind(p.dr),k2=adjKind(p.cr);msgs.push(`Right accounts, wrong sides. ${p.dr} (${KIND_A[k1]}) ${KIND_UP[k1]==="D"?"increases":"decreases"} with a debit, and ${p.cr} (${KIND_A[k2]}) ${KIND_UP[k2]==="C"?"increases":"decreases"} with a credit.`);con.push("direction");}
+  else{if(!okD){const [m,c]=adjAcctMsg(v.dra,"debit",p,pt);msgs.push(m);con.push(c);}if(!okC){const [m,c]=adjAcctMsg(v.cra,"credit",p,pt);if(!msgs.includes(m))msgs.push(m);con.push(c);}}
+  let okA=false;
+  if(dv===null||cv===null)msgs.push("Enter the amount on both lines.");
+  else if(Math.abs(dv-cv)>=0.5){msgs.push("Debits must equal credits: the same amount goes on both lines.");con.push("balance");}
+  else if(Math.abs(dv-p.amt)<0.5)okA=true;
+  else{const t=(p.traps||[]).find(x=>Math.abs(x[0]-dv)<0.5&&Math.abs(x[0]-p.amt)>=0.5);
+    if(t){msgs.push(t[1]);con.push(t[2]);}else{msgs.push(A.att?"The amount is still off. Open the hint and work through the steps.":"The amount is off. Check your math, or open a hint.");con.push("amount");}}
+  let okT=true;
+  if(isMix&&A.picked&&A.picked!==pt.id){okT=false;msgs.unshift(`Check the type. You picked ${ADJ.find(t=>t.id===A.picked).name.toLowerCase()}. Ask: did the cash move before or after the work?`);con.push("adj-identify");}
+  const good=!msgs.length&&okD&&okC&&okA&&okT;
+  A.marks={dra:okD,cra:okC,drv:okA,crv:okA};A.att++;
+  const sc=A.score[A.type]=A.score[A.type]||{c:0,a:0,streak:0};
+  if(!A.attempted&&!A.revealed){sc.a++;if(good){sc.c++;sc.streak=(sc.streak||0)+1;}else sc.streak=0;A.attempted=true;store.set("adjScore",A.score);}
+  if(good){if(!A.revealed)bump(A.type);
+    A.fb={k:"ok",h:`<h3>${A.att===1?"Correct on the first try.":"Correct."}</h3>${isMix&&!A.picked?`<p>Type: ${esc(pt.name)}. Next time, try naming the type before you build the entry.</p>`:""}${adjSolution()}`};A.focus="adj-next";}
+  else{logMistakes(con);A.fb={k:"bad",h:`<h3>${msgs.length===1?"One thing to fix":"Things to fix"}</h3><ul>${msgs.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>${A.att>=2?`<p class="rule">Stuck? <b>Show answer</b> walks through the full solution.</p>`:""}`};
+    A.focus=!okD?"adj-dra":!okC?"adj-cra":!okA?"adj-drv":null;}
+  render();
+}
+function vAdj(view){
+  const A=S.adj;if(A.type!==view||!A.prob){A.type=view;newAdjProb();A.tab=store.get("adjSeen",{})[view]?"practice":"learn";}
+  const isMix=view==="adj-mix",t=isMix?null:A.ptype,p=A.prob,sc=A.score[view]||{c:0,a:0,streak:0},k=CH3.findIndex(c=>c[0]===view);
+  const head=`<div class="page-head"><div><p class="eyebrow">Chapter 3 · ${isMix?"All five adjustments":`Lesson ${k+1} · ${t.fam}`}</p><h1>${isMix?"Mixed review":esc(t.name)}</h1><p class="lede">${isMix?"A random problem from all five types. Decide which adjustment it is, then build the December 31 entry.":esc(t.tag)+" Read the lesson, then build the adjusting entry yourself. There's a fresh problem every time."}</p></div></div>`;
+  const learn=isMix?`<section class="sheet adj-learn"><details open><summary>Deferral or accrual?</summary>
+    <p>Ask one question: did the cash move before or after the work?</p>
+    <div class="big2"><div><h3>Deferrals</h3>Cash moved <b>first</b>. The expense or revenue is recorded later, as it's used or earned.<ul><li>Prepaid expenses</li><li>Depreciation</li><li>Unearned revenue</li></ul></div><div><h3>Accruals</h3>The work happened <b>first</b>. The cash moves next period.<ul><li>Accrued revenue</li><li>Accrued expenses</li></ul></div></div>
+    <div class="adj-box"><span class="eyebrow">Three rules for every adjusting entry</span>1. One balance sheet account and one income statement account.<br>2. Cash is never part of it.<br>3. Dated the last day of the period (Dec. 31).</div></details><button class="btn primary big-go" data-act="adj-tab" data-t="practice">Start practising →</button></section>`
+   :`<section class="sheet adj-learn"><details open><summary>How it works</summary>${t.body.map(b=>`<p>${b}</p>`).join("")}
+    <div class="adj-box"><span class="eyebrow">The entry</span>${adjJe(t.rule[0],t.rule[1])}</div>
+    <div class="adj-box adj-formula">${t.formula.map(esc).join("<br>")}</div>
+    <h3>Worked example</h3><p>${esc(t.ex.text)}</p>${adjTl(t.ex.tl,t.ex.tlnote)}
+    <div class="adj-box"><span class="eyebrow">Dec. 31 adjusting entry</span>${adjJe(t.ex.je[0][0],t.ex.je[1][0],t.ex.je[0][1])}</div>
+    <p class="adj-omit"><b>If you forget it:</b> ${esc(ADJ_OMIT[t.id])}</p></details><button class="btn primary big-go" data-act="adj-tab" data-t="practice">Start practising →</button></section>`;
+  const opts=sel=>`<option value="">Choose an account…</option>`+ADJ_ACCTS.map(([g,l])=>`<optgroup label="${g}">${l.map(a=>`<option${sel===a?" selected":""}>${esc(a)}</option>`).join("")}</optgroup>`).join("");
+  const mk=f=>A.marks?(A.marks[f]?" ok":" bad"):"";
+  const done=A.fb&&A.fb.k==="ok";
+  const chips=isMix?`<div class="typechips" role="group" aria-label="Which adjustment is this?"><span>Which adjustment is this?</span>${ADJ.map(x=>`<button type="button" data-act="adj-pick" data-t="${x.id}" aria-pressed="${A.picked===x.id}">${esc(x.name)}</button>`).join("")}</div>`:"";
+  let hint="";
+  if(A.hint&&!done){hint=`<div class="fb hint" style="margin-top:12px"><b>Hint:</b> ${isMix?"First decide whether the cash moved before or after the work. Then: ":""}${esc(p.hint)}${A.hint>1?`${adjTl(p.tl,p.tlnote||"")}<p style="margin-top:6px"><b>Start here:</b> ${esc(p.steps[0])}</p>`:""}</div>`;}
+  const prac=`<section class="sheet" id="adj-prac" aria-label="Practice problem">
+    <div class="adj-ph"><p class="eyebrow">Practise · ${esc(A.biz)}</p><span class="chip${sc.c?" ok":""}">${sc.c} of ${sc.a} correct${sc.streak>1?` · streak ${sc.streak}`:""}</span></div>
+    ${chips}
+    <p class="adj-q">${esc(p.text)}</p><p class="adj-ask">Record the adjusting entry on December 31.</p>
+    <div class="adj-ed">
+      <div class="adj-row hd" aria-hidden="true"><span>Account title</span><span>Debit</span><span>Credit</span></div>
+      <div class="adj-row"><select id="adj-dra" data-adj="dra" class="${mk("dra")}" aria-label="Debit account" ${done?"disabled":""}>${opts(A.vals.dra)}</select><input id="adj-drv" data-adj="drv" class="${mk("drv")}" inputmode="decimal" autocomplete="off" placeholder="Debit $" aria-label="Debit amount" value="${esc(A.vals.drv||"")}" ${done?"disabled":""}><span class="blank"></span></div>
+      <div class="adj-row cr"><select id="adj-cra" data-adj="cra" class="${mk("cra")}" aria-label="Credit account" ${done?"disabled":""}>${opts(A.vals.cra)}</select><span class="blank"></span><input id="adj-crv" data-adj="crv" class="${mk("crv")}" inputmode="decimal" autocomplete="off" placeholder="Credit $" aria-label="Credit amount" value="${esc(A.vals.crv||"")}" ${done?"disabled":""}></div>
+    </div>
+    <div class="row-btns">${done?`<button class="btn primary" id="adj-next" data-act="adj-next">New problem →</button>`:`<button class="btn primary" data-act="adj-check">Check entry</button><button class="btn" data-act="adj-hint" ${A.hint>=2?"disabled":""}>${A.hint?"Bigger hint":"Hint"}</button><button class="btn" data-act="adj-show">Show answer</button><button class="btn" data-act="adj-next">Skip →</button>`}</div>
+    ${hint}${A.fb?`<div class="fb ${A.fb.k}" style="margin-top:12px" aria-live="polite">${A.fb.h}</div>`:""}
+    <p style="font-size:13.5px;color:var(--muted);margin-top:12px">Tip: type the amount once in Debit and it's copied to Credit. Press Enter to check. Stuck on the idea? <button type="button" class="btn small" data-act="adj-tab" data-t="learn">Review the lesson</button></p>
+  </section>`;
+  const seg=`<div class="seg" role="group" aria-label="Learn or practise"><button type="button" data-act="adj-tab" data-t="learn" aria-pressed="${A.tab!=="practice"}">1. Learn it</button><button type="button" data-act="adj-tab" data-t="practice" aria-pressed="${A.tab==="practice"}">2. Practise it</button></div>`;
+  return head+`<div class="adj-one">${seg}${A.tab==="practice"?prac:learn}</div>`;
+}
+
+/* ================= events ================= */
+let revealTimer=null, mkTimer=null;
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");
+  if(S.view==="statements"&&!t){
+    const acct=e.target.closest(".acct");if(acct){sbSelect(acct.dataset.card);return;}
+    const z=e.target.closest(".zone");if(z&&SB.selected){sbPlace(SB.selected,z.dataset.zone);return;}
+    return;
+  }
+  if(!t)return;
+  const act=t.dataset.act, ch=S.ch;
+  switch(act){
+   case "rules": toggleRules(); break;
+   case "cl-mode": S.cl.mode=t.dataset.m; render(); break;
+   case "cl-new": newClassify(false); render(); break;
+   case "cl-tricky": newClassify(true); render(); break;
+   case "cl-check": checkClassify(); break;
+   case "cl-reveal": S.cl.items.forEach((id,i)=>{S.cl.ans[i]=Object.assign({},clCorrect(id));}); S.cl.checked=false; checkClassify(); break;
+   case "qf-ans": { const q=S.cl.qf, it=q.qs[q.i], T=TYPES[aT(it.a)], right=it.k==="dec"?OPP[T.normal]:T.normal; q.answered=t.dataset.v; if(q.answered===right)q.score++; else logMistakes([it.k==="normal"?"normal":"direction",TIPS[it.a]?"category":null]); render(); break; }
+   case "qf-next": S.cl.qf.i++; S.cl.qf.answered=null; if(S.cl.qf.i>=S.cl.qf.qs.length&&S.cl.qf.score===S.cl.qf.qs.length)bump("classify"); render(); break;
+   case "qf-new": newQuick(t.dataset.f); render(); break;
+   case "case-new": loadCase(newPracticeCode()); render(); break;
+   case "tx-go": ch[S.view==="analyze"?"an":"jr"].i=+t.dataset.i; render(); break;
+   case "tx-next": { const st=ch[S.view==="analyze"?"an":"jr"]; st.i=Math.min(st.i+1,ch.cs.txns.length-1); render(); break; }
+   case "tx-redo": { const m=S.view==="analyze"?"an":"jr", st=ch[m], i=st.i; delete st.done[i]; delete st.fb[i]; delete st.rows[i]; st.att[i]=0; st.hint[i]=0; render(); break; }
+   case "add-line": { const m=S.view==="analyze"?"an":"jr"; edRows(m,ch[m].i).push({a:"",x:"",y:""}); render(); break; }
+   case "rm-line": { const m=S.view==="analyze"?"an":"jr", rows=edRows(m,ch[m].i); rows.splice(+t.dataset.k,1); if(!rows.length)rows.push({a:"",x:"",y:""}); render(); break; }
+   case "hint": { const m=S.view==="analyze"?"an":"jr", st=ch[m]; st.hint[st.i]=Math.min(2,(st.hint[st.i]||0)+1); render(); break; }
+   case "ed-check": checkEntry(S.view==="analyze"?"an":"jr"); break;
+   case "ed-reveal": revealEntry(S.view==="analyze"?"an":"jr"); break;
+   case "po-check": checkPost(); break;
+   case "po-reveal": revealPost(); break;
+   case "po-clear": ch.po={pr:{},lg:{},checked:false,res:null}; render(); break;
+   case "tb-check": checkTrial(); break;
+   case "tb-reveal": revealTrial(); break;
+   case "tb-to-sb": sbLoad(sbFromCase(ch.cs)); go("statements"); break;
+   case "mk-practice": practise(t.dataset.c); break;
+   case "adj-check": adjCheck(); break;
+   case "adj-tab": { S.adj.tab=t.dataset.t; if(S.adj.tab==="practice"){const sn=store.get("adjSeen",{});sn[S.adj.type]=1;store.set("adjSeen",sn);S.adj.focus="adj-dra";} render(); window.scrollTo(0,0); break; }
+   case "adj-hint": S.adj.hint=Math.min(2,S.adj.hint+1); render(); break;
+   case "adj-show": { const A=S.adj,p=A.prob,sc=A.score[A.type]=A.score[A.type]||{c:0,a:0,streak:0};
+     if(!A.attempted){sc.a++;sc.streak=0;A.attempted=true;store.set("adjScore",A.score);}
+     A.revealed=true;A.vals={dra:p.dr,cra:p.cr,drv:fmt(p.amt),crv:fmt(p.amt)};A.marks=null;A.fb={k:"hint",h:`<h3>Here's the answer</h3>${adjSolution()}<p style="margin-top:8px">Try a new problem of the same type to lock it in.</p>`};render(); break; }
+   case "adj-next": newAdjProb(); S.adj.focus="adj-dra"; render(); break;
+   case "adj-pick": S.adj.picked=S.adj.picked===t.dataset.t?null:t.dataset.t; document.querySelectorAll(".typechips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===S.adj.picked)); break;
+   case "mk-reset": if(!S.mkArm){S.mkArm=true;render();clearTimeout(mkTimer);mkTimer=setTimeout(()=>{S.mkArm=false;if(S.view==="mistakes")render();},3500);}else{S.mkArm=false;MK={};store.set("mistakes",MK);updateMkCount();render();} break;
+   case "sb-new": sbLoad(sbGenerate(($("sbLevel")||{value:"S"}).value+(1000+Math.floor(Math.random()*9000)))); render(); break;
+   case "sb-load": { const v=$("sbCode").value.trim().toUpperCase(); if(/^[SC]\d{4}$/.test(v)){sbLoad(sbGenerate(v));render();}else{$("sbCode").classList.add("bad");$("sbCode").setAttribute("aria-invalid","true");} break; }
+   case "sb-case": sbLoad(sbFromCase(ch.cs)); render(); break;
+   case "sb-reset": sbLoad(SB.scn.code?sbGenerate(SB.scn.code):sbFromCase(ch.cs)); render(); break;
+   case "sb-reveal": if(!SB.revealArm){SB.revealArm=true;render();clearTimeout(revealTimer);revealTimer=setTimeout(()=>{SB.revealArm=false;if(S.view==="statements")render();},3500);}else{SB.revealArm=false;clearTimeout(revealTimer);sbReveal();} break;
+   case "sb-check": sbCheck(); break;
+   case "sb-tab": SB.tab=t.dataset.t; ["is","soe","bs"].forEach(k=>{const el=$("sh-"+k);if(el)el.hidden=k!==SB.tab;}); document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===SB.tab)); if(t.closest(".carry"))window.scrollTo({top:0,behavior:"smooth"}); break;
+   case "sb-remove": sbUnplace(t.dataset.card); break;
+   case "sb-cancel": SB.selected=null; sbBank(); sbZones(); sbSelbar(); break;
+  }
+});
+document.addEventListener("input",e=>{
+  const el=e.target,d=el.dataset;
+  if(d.ed){const [m,i,k,f]=d.ed.split(":");const r=edRows(m,+i)[+k];r[f]=el.value;
+    if(m==="jr"&&f!=="a"){const row=el.closest(".ed-row");if(row)row.classList.toggle("indent",!!parse(r.y)&&!parse(r.x));
+      let sd=0,sc=0;edRows(m,+i).forEach(x=>{sd+=parse(x.x)||0;sc+=parse(x.y)||0;});const tot=$("edTotal");
+      if(tot)tot.innerHTML=`<span>Totals</span><span class="${sd!==sc?"off":""}">${fmt(sd)}</span><span class="${sd!==sc?"off":""}">${fmt(sc)}</span><span></span>`;}
+    return;}
+  if(d.pr!==undefined){S.ch.po.pr[d.pr]=el.value;return;}
+  if(d.lg){const p=d.lg.split("|"),f=p.pop(),key=p.join("|");(S.ch.po.lg[key]=S.ch.po.lg[key]||{})[f]=el.value;return;}
+  if(d.tb){S.ch.tb.v[d.tb]=el.value;return;}
+  if(d.sbv){SB.vals[d.sbv]=el.value;sbInvalidate();return;}
+  if(d.adj){const A=S.adj;A.vals[d.adj]=el.value;el.classList.remove("ok","bad");
+    if(d.adj==="drv"&&A.mirror){A.vals.crv=el.value;const c=$("adj-crv");if(c){c.value=el.value;c.classList.remove("ok","bad");}}
+    if(d.adj==="crv")A.mirror=false;return;}
+});
+document.addEventListener("change",e=>{
+  const el=e.target,d=el.dataset;
+  if(d.cl){const [i,f]=d.cl.split(":");(S.cl.ans[i]=S.cl.ans[i]||{})[f]=el.value;if(S.cl.checked){S.cl.checked=false;S.cl.res={};render();}return;}
+  if(d.ed){const [m,i,k,f]=d.ed.split(":");edRows(m,+i)[+k][f]=el.value;return;}
+  if(d.tbdate){S.ch.tb.date=el.value;return;}
+  if(d.adj){S.adj.vals[d.adj]=el.value;el.classList.remove("ok","bad");return;}
+  if(d.sbv){SB.vals[d.sbv]=el.value;sbInvalidate();return;}
+  if(el.id==="casePick"){if(el.value==="__new")loadCase(newPracticeCode());else loadCase(el.value);render();return;}
+  if(el.id==="sbHints"){SB.hints=el.checked;$("bank").classList.toggle("hints",SB.hints);sbBank();return;}
+  if(el.id==="sbLevel"){sbLoad(sbGenerate(el.value+(1000+Math.floor(Math.random()*9000))));render();return;}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(!$("rules").hidden){toggleRules(false);return;}if(SB.selected){SB.selected=null;sbBank();sbZones();sbSelbar();}}
+  if(S.view==="statements"){const z=e.target.closest&&e.target.closest(".zone");if(z&&e.target===z&&(e.key==="Enter"||e.key===" ")&&SB.selected){e.preventDefault();sbPlace(SB.selected,z.dataset.zone);}}
+  if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.adj&&!(S.adj.fb&&S.adj.fb.k==="ok")){e.preventDefault();adjCheck();return;}
+  if(e.key==="Enter"&&e.target.id==="sbCode"){const b=document.querySelector('[data-act="sb-load"]');if(b)b.click();}
+});
+document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest("[data-card]");if(c){e.dataTransfer.setData("text/plain",c.dataset.card);e.dataTransfer.effectAllowed="move";}});
+document.addEventListener("dragover",e=>{if(S.view!=="statements")return;const z=e.target.closest(".zone");if(z){e.preventDefault();z.classList.add("over");}else if(e.target.closest("#bank"))e.preventDefault();});
+document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest(".zone");if(z&&!z.contains(e.relatedTarget))z.classList.remove("over");});
+document.addEventListener("drop",e=>{if(S.view!=="statements")return;const z=e.target.closest(".zone"),id=e.dataTransfer.getData("text/plain");
+  if(z){e.preventDefault();z.classList.remove("over");sbPlace(id,z.dataset.zone);}
+  else if(e.target.closest("#bank")&&id&&SB.placed[id]){e.preventDefault();sbUnplace(id);}});
+
+/* ================= boot ================= */
+loadCase(store.get("case","kara"));
+updateMkCount();
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+
+</body>
+</html>
